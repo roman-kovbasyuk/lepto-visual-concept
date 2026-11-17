@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#05070d">
+<title>Lepto — Visuals Generator</title>
+
+<link rel="stylesheet" href="style.css?v=workspace-tools"><script defer src="satellite-samples.js"></script><script defer src="ground-antenna-samples.js?v=dish-mast"></script><script defer src="fonts/outlines.js?v=car-labels-1"></script><script defer src="field-patterns.js?v=compact-switchboard"></script><script defer src="film-grid.js?v=small-tiles"></script><script defer src="extruded-text.js?v=volume-signal"></script><script defer src="traffic.js?v=curve-launch"></script><script defer src="artwork.js"></script><script defer src="scene-export.js"></script><script defer src="studio.js?v=artwork-only"></script>
+</head>
+<body>
+<header>
+<div class="brand-group"><button type="button" id="browse" aria-label="Browse shapes" title="Browse shapes" aria-controls="library" aria-expanded="false">☰</button><h1 class="brand"><img src="lepto-wordmark.png" width="1683" height="633" alt="Lepto"><span>Visuals Generator</span></h1></div>
+<div class="header-actions"><button type="button" id="openExport" aria-haspopup="dialog">Export <span aria-hidden="true">↗</span></button><button class="icon-button" id="toggle" aria-expanded="true" aria-controls="settings" aria-label="Hide settings" title="Hide settings"><span aria-hidden="true" class="panel-icon"></span></button></div>
+</header>
+<main>
+<nav id="library" aria-label="Shapes"><h2>Shapes</h2><div id="objects"></div><h3>Character fields</h3><div id="fields"></div><h3>Traffic</h3><div id="trafficDesigns"></div></nav>
+<div id="viewport"><div class="canvas-heading"><h2 id="designTitle">Satellite</h2><span>1920 × 1080</span></div><div class="canvas-space"><section id="stage" aria-label="Generative artwork" title="Scroll to zoom · Hold and drag to pan"><svg id="filmLayer" aria-hidden="true"></svg><canvas id="art" role="img" aria-label="Satellite rendered from a photograph in LEPTO letters and symbols"></canvas><canvas id="trafficArt" width="1920" height="1080" role="img" aria-label="Typographic traffic"></canvas></section></div>
+<div class="canvas-tools" role="group" aria-label="Canvas controls">
+<div class="play-tools"><button id="play" type="button">Pause</button></div>
+<div class="zoom" role="group" aria-label="Canvas zoom"><button id="zoomOut" aria-label="Zoom out" title="Zoom out">−</button><button id="zoomReset" title="Reset zoom and pan" aria-label="Reset zoom and pan">100%</button><button id="zoomIn" aria-label="Zoom in" title="Zoom in">+</button></div>
+<details class="tool display-tool"><summary>Display</summary><div class="tool-panel"><h3>Background</h3>
+<label class="option">Fill<select id="backgroundMode"><option value="gradient">Gradient</option><option value="solid">Solid</option></select></label>
+<label class="option" hidden>Color<input type="color" id="solidBackground"></label>
+<label class="option">Top<input type="color" id="bg-top"></label>
+<label class="option">Middle<input type="color" id="bg-middle"></label>
+<label class="option">Bottom<input type="color" id="bg-bottom"></label>
+</div>
+</details>
+</div></div>
+<aside id="settings"><h2>Settings</h2>
+<label class="option" id="patternRow">Halftones<select id="pattern"><option value="dots">Dots and dashes</option><option value="hatch">Hatching</option><option value="glow">White glow</option></select></label>
+<label class="option" id="starsRow">Stars<input id="stars" type="checkbox"></label>
+<label class="option" id="symbolsRow">Signal symbols<input id="signalSymbols" type="checkbox" aria-controls="symbolControls"></label>
+<div id="symbolControls" hidden></div>
+<fieldset><legend>Thin-film grid</legend>
+<label class="option">Show grid<input type="checkbox" id="filmEnabled" aria-controls="filmControls"></label>
+<div id="filmControls" hidden>
+<label class="option">Pattern color<input type="color" id="filmColor"></label>
+<div id="filmRanges"></div>
+<label class="option">Mark intersections<input type="checkbox" id="filmMarks"></label>
+<label class="option">Animate patterns<input type="checkbox" id="filmMotion"></label>
+<label class="option">Layout seed<input type="number" id="filmSeed" min="0" max="4294967295" step="1"></label>
+<button type="button" id="filmShuffle">Shuffle layout</button>
+</div></fieldset>
+<fieldset id="waveControls" hidden><legend>Transmission</legend>
+<div class="packet" id="signalReadout"><span>Payload</span><span id="txByte"></span><span>Receive register</span><span id="rxByte"></span></div>
+<p class="encoding" id="signalCaption">The live trace carries the message. Dotted traces show earlier bit intervals.</p>
+<div id="fieldControls" hidden>
+<label>Field width<output for="fieldWidth"></output><input type="range" id="fieldWidth" min="240" max="1920"></label>
+<label>Field height<output for="fieldHeight"></output><input type="range" id="fieldHeight" min="160" max="1080"></label>
+<label hidden>Ribbon width<output for="ribbonWidth"></output><input type="range" id="ribbonWidth" min="1" max="24" step="1"></label>
+<label hidden>Phase shift<output for="phaseShift"></output><input type="range" id="phaseShift" min="-180" max="180" step="1"></label>
+<label class="option" hidden>Animate phase shift<input type="checkbox" id="animatePhase"></label>
+<label><span id="structureLabel">Structure</span><output for="fieldStructure"></output><input type="range" id="fieldStructure" min="0" max="100"></label>
+<label class="option">Field seed<input type="number" id="fieldSeed" min="0" max="4294967295" step="1"></label>
+</div>
+<button type="button" id="variation">New packet</button>
+</fieldset>
+<fieldset><legend>Typography</legend>
+<label class="option" id="trafficDirectionRow" hidden>Travel direction<select id="trafficDirection"><option value="right">Right →</option><option value="left">Left ←</option></select></label>
+<label class="option">Alphabet<select id="alphabet"><option value="lepto">LEPTO + symbols</option><option value="binary">Binary · 0 / 1</option><option value="mixed">LEPTO + binary + symbols</option></select></label>
+<label class="word" id="textRow" hidden><span id="textLabel">Macro text</span><input id="text" maxlength="12" autocomplete="off" spellcheck="false" value="6G"></label>
+<label class="option" id="poseRow" hidden>Letter pose<select id="pose"><option value="upright">Upright</option><option value="tilted">Tilted</option></select></label>
+<div id="turnControls" hidden><label>Turn angle<output for="turnAngle" id="turnValue"></output><input type="range" id="turnAngle" min="-180" max="180" step="1"></label><label class="option">Auto-rotate<input type="checkbox" id="autoRotate"></label></div>
+<label class="option">Italic<input id="italic" type="checkbox"></label>
+<div id="type"></div></fieldset>
+<fieldset><legend>Animation</legend>
+<label class="option" id="kineticRow">Motion<select id="kinetic"><option value="slide">Relay slide</option><option value="type">Type-in</option><option value="flip">Type flip</option></select></label>
+<div id="motion"></div>
+</fieldset>
+<fieldset><legend>Colors</legend>
+<label class="option" id="fillRow">Fill<select id="colorMode"><option value="solid">Solid</option><option value="palette">Lepta palette</option></select></label>
+<label class="option" id="firstRow"><span>Color</span><input type="color" id="first"></label>
+</fieldset>
+<button id="saveDefault" type="button">Save as default settings</button><div id="defaultStatus" role="status"></div>
+</aside>
+</main>
+<dialog id="exportDialog" aria-labelledby="exportTitle">
+<div class="dialog-heading"><h2 id="exportTitle">Export artwork</h2><form method="dialog"><button class="icon-button" aria-label="Close export">×</button></form></div>
+<p class="dimensions">1920 × 1080 px</p>
+<button id="copySvg" type="button">Copy transparent SVG</button><div id="copyStatus" role="status"></div>
+
+<button id="exportPng" type="button">Export PNG</button>
+<h3>MP4 movie</h3>
+<div class="movie-exports" role="group" aria-label="Export MP4">
+<button id="exportMp4" type="button" data-mp4-seconds="10">10 s</button>
+<button type="button" data-mp4-seconds="30">30 s</button>
+<button type="button" data-mp4-seconds="60">60 s</button>
+</div>
+<button id="exportGif" type="button">Export transparent GIF · 10 sec</button><div id="videoStatus" role="status"></div>
+<button id="exportScene" type="button">Export this scene as HTML</button>
+<button id="exportScenes" type="button">Export all scenes as HTML</button><div id="sceneExportStatus" role="status"></div>
+</dialog>
+<script>/* deck: open the shape named in the address (?shape=satellite), not the last saved one */
+addEventListener('load',()=>{const w=new URLSearchParams(location.search);if(!w.has('shape'))return;const a=[...document.querySelectorAll('#library a')].find(a=>{const u=new URLSearchParams(a.getAttribute('href').split('?')[1]||'');return u.get('shape')===w.get('shape')&&(u.get('variant')||'')===(w.get('variant')||'')});if(a&&a.getAttribute('aria-current')!=='page')a.click();});</script>
+</body></html>

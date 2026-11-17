@@ -1,0 +1,640 @@
+{
+  "title": "Lepto — Visual identity",
+  "figma": {
+    "fileKey": "TFohWAZJWajD6aTR1t81My",
+    "page": "220:1131"
+  },
+  "scale": 1.5,
+  "theme": {
+    "ground": "#000000",
+    "ink": "#FFFFFF",
+    "accent": "#86D2FB",
+    "shell": "#05070D"
+  },
+  "fonts": [
+    {
+      "family": "Inter",
+      "src": "fonts/Inter-VariableFont_opsz,wght.ttf",
+      "weight": "100 900",
+      "style": "normal"
+    },
+    {
+      "family": "Inter",
+      "src": "fonts/Inter-Italic-VariableFont_opsz,wght.ttf",
+      "weight": "100 900",
+      "style": "italic"
+    },
+    {
+      "family": "JetBrains Mono",
+      "src": "fonts/jetbrainsmono-italic-100.woff2",
+      "weight": "100",
+      "style": "italic"
+    },
+    {
+      "family": "JetBrains Mono",
+      "src": "fonts/jetbrainsmono-italic-200.woff2",
+      "weight": "200",
+      "style": "italic"
+    },
+    {
+      "family": "JetBrains Mono",
+      "src": "fonts/jetbrainsmono-italic-300.woff2",
+      "weight": "300",
+      "style": "italic"
+    },
+    {
+      "family": "JetBrains Mono",
+      "src": "fonts/jetbrainsmono-italic-400.woff2",
+      "weight": "400",
+      "style": "italic"
+    },
+    {
+      "family": "JetBrains Mono",
+      "src": "fonts/jetbrainsmono-italic-500.woff2",
+      "weight": "500",
+      "style": "italic"
+    },
+    {
+      "family": "JetBrains Mono",
+      "src": "fonts/jetbrainsmono-italic-600.woff2",
+      "weight": "600",
+      "style": "italic"
+    },
+    {
+      "family": "JetBrains Mono",
+      "src": "fonts/jetbrainsmono-italic-700.woff2",
+      "weight": "700",
+      "style": "italic"
+    },
+    {
+      "family": "JetBrains Mono",
+      "src": "fonts/jetbrainsmono-italic-800.woff2",
+      "weight": "800",
+      "style": "italic"
+    },
+    {
+      "family": "JetBrains Mono",
+      "src": "fonts/jetbrainsmono-normal-100.woff2",
+      "weight": "100",
+      "style": "normal"
+    },
+    {
+      "family": "JetBrains Mono",
+      "src": "fonts/jetbrainsmono-normal-200.woff2",
+      "weight": "200",
+      "style": "normal"
+    },
+    {
+      "family": "JetBrains Mono",
+      "src": "fonts/jetbrainsmono-normal-300.woff2",
+      "weight": "300",
+      "style": "normal"
+    },
+    {
+      "family": "JetBrains Mono",
+      "src": "fonts/jetbrainsmono-normal-400.woff2",
+      "weight": "400",
+      "style": "normal"
+    },
+    {
+      "family": "JetBrains Mono",
+      "src": "fonts/jetbrainsmono-normal-500.woff2",
+      "weight": "500",
+      "style": "normal"
+    },
+    {
+      "family": "JetBrains Mono",
+      "src": "fonts/jetbrainsmono-normal-600.woff2",
+      "weight": "600",
+      "style": "normal"
+    },
+    {
+      "family": "JetBrains Mono",
+      "src": "fonts/jetbrainsmono-normal-700.woff2",
+      "weight": "700",
+      "style": "normal"
+    },
+    {
+      "family": "JetBrains Mono",
+      "src": "fonts/jetbrainsmono-normal-800.woff2",
+      "weight": "800",
+      "style": "normal"
+    },
+    {
+      "family": "Kumbh Sans",
+      "src": "fonts/kumbhsans-normal-100.woff2",
+      "weight": "100",
+      "style": "normal"
+    },
+    {
+      "family": "Kumbh Sans",
+      "src": "fonts/kumbhsans-normal-200.woff2",
+      "weight": "200",
+      "style": "normal"
+    },
+    {
+      "family": "Kumbh Sans",
+      "src": "fonts/kumbhsans-normal-300.woff2",
+      "weight": "300",
+      "style": "normal"
+    },
+    {
+      "family": "Kumbh Sans",
+      "src": "fonts/kumbhsans-normal-400.woff2",
+      "weight": "400",
+      "style": "normal"
+    },
+    {
+      "family": "Kumbh Sans",
+      "src": "fonts/kumbhsans-normal-500.woff2",
+      "weight": "500",
+      "style": "normal"
+    },
+    {
+      "family": "Kumbh Sans",
+      "src": "fonts/kumbhsans-normal-600.woff2",
+      "weight": "600",
+      "style": "normal"
+    },
+    {
+      "family": "Kumbh Sans",
+      "src": "fonts/kumbhsans-normal-700.woff2",
+      "weight": "700",
+      "style": "normal"
+    },
+    {
+      "family": "Kumbh Sans",
+      "src": "fonts/kumbhsans-normal-800.woff2",
+      "weight": "800",
+      "style": "normal"
+    },
+    {
+      "family": "Kumbh Sans",
+      "src": "fonts/kumbhsans-normal-900.woff2",
+      "weight": "900",
+      "style": "normal"
+    }
+  ],
+  "fontMap": {},
+  "headingFont": "Kumbh Sans",
+  "textFont": "Inter",
+  "commentsLabel": "Comments from design team",
+  "scripts": [
+    "custom.js"
+  ],
+  "textFix": [],
+  "sections": [
+    {
+      "name": "Intro",
+      "slides": [
+        "308:13"
+      ]
+    },
+    {
+      "name": "Logo",
+      "slides": [
+        "312:2",
+        "230:449",
+        "263:19473",
+        "262:19362",
+        "263:19391"
+      ]
+    },
+    {
+      "name": "Color",
+      "slides": [
+        "248:477",
+        "262:19219"
+      ]
+    },
+    {
+      "name": "Typography",
+      "slides": [
+        "230:458",
+        "230:484"
+      ]
+    },
+    {
+      "name": "Visual language",
+      "slides": [
+        {
+          "custom": "kv",
+          "id": "kv-satellite",
+          "title": "Key visual: satellite",
+          "bg": "#000000",
+          "data": {
+            "scene": "satellite"
+          }
+        },
+        "248:838",
+        "248:892",
+        {
+          "custom": "kv",
+          "id": "kv-sixg",
+          "title": "Reference: 6G in 3D",
+          "bg": "#000000",
+          "data": {
+            "scene": "text-3d"
+          }
+        },
+        {
+          "custom": "kv",
+          "id": "kv-antenna",
+          "title": "Reference: antenna",
+          "bg": "#000000",
+          "data": {
+            "scene": "ground-antenna"
+          }
+        },
+        {
+          "custom": "kv",
+          "id": "kv-traffic",
+          "title": "Reference: 5G is full",
+          "bg": "#000000",
+          "data": {
+            "scene": "traffic-bottleneck",
+            "note": "One symbol, many applications. <span>The same glyph language tells any story as a simple scene, like the step from gigahertz to terahertz.</span>",
+            "big": [
+              {
+                "t": "GHz",
+                "x": 120,
+                "y": 860,
+                "outline": true
+              },
+              {
+                "t": "THz",
+                "x": 1800,
+                "y": 860,
+                "right": true,
+                "outline": true
+              }
+            ],
+            "shift": 150,
+            "notePos": [
+              120,
+              204,
+              780
+            ],
+            "lead": true
+          }
+        },
+        {
+          "custom": "kv",
+          "id": "kv-signal",
+          "title": "Reference: signal icons",
+          "bg": "#000000",
+          "data": {
+            "scene": "signal-icons-v3-dark",
+            "ground": "radial-gradient(3300px 1540px at 50% 1928px,#86D2FB 0%,#002042 76%,#000 98.6%)"
+          }
+        },
+        {
+          "custom": "kv",
+          "id": "kv-lambda",
+          "title": "Reference: lambda field",
+          "bg": "#000000",
+          "data": {
+            "scene": "lambda"
+          }
+        },
+        {
+          "custom": "kv",
+          "id": "kv-poster",
+          "title": "Reference: poster",
+          "bg": "#000000",
+          "data": {
+            "scene": "poster"
+          }
+        },
+        {
+          "custom": "kv",
+          "id": "kv-c5",
+          "title": "Reference: C5",
+          "bg": "#000000",
+          "data": {
+            "scene": "c5"
+          }
+        },
+        {
+          "custom": "kv",
+          "id": "kv-aperture",
+          "title": "Reference: aperture",
+          "bg": "#000000",
+          "data": {
+            "scene": "aperture"
+          }
+        },
+        "293:312"
+      ]
+    },
+    {
+      "name": "Brand in use",
+      "slides": [
+        "230:61255",
+        {
+          "custom": "still",
+          "id": "use-stand",
+          "title": "Exhibition stand",
+          "bg": "#0c2f52",
+          "data": {
+            "src": "media/use/stand.webp",
+            "caps": [
+              {
+                "x": 116,
+                "y": 984,
+                "t": "Roll-up banner",
+                "s": "Claim, three benefits and the web address"
+              },
+              {
+                "x": 632,
+                "y": 984,
+                "t": "Wall screen",
+                "s": "Key numbers and charts with the glyph field below"
+              }
+            ]
+          }
+        },
+        {
+          "custom": "still",
+          "id": "use-tshirt",
+          "title": "T-shirt",
+          "bg": "#002443",
+          "data": {
+            "src": "media/use/tshirt.webp",
+            "contain": true,
+            "caps": [
+              {
+                "x": 545,
+                "y": 985,
+                "t": "Back",
+                "s": "A glyph field from the generator",
+                "center": true
+              },
+              {
+                "x": 1380,
+                "y": 985,
+                "t": "Front",
+                "s": "The logo with the claim",
+                "center": true
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Pitch deck",
+      "slides": [
+        {
+          "custom": "section",
+          "id": "pitch-intro",
+          "title": "The brand in the pitch deck",
+          "bg": "#000000",
+          "data": {
+            "num": "05",
+            "name": "Pitch deck",
+            "head": "The brand in the\npitch deck",
+            "lead": "The same system carries the investor presentation: the space gradient, glyph visuals, one type hierarchy and calm data slides.",
+            "thumbs": [
+              [
+                "media/pitch/01-thumb.webp",
+                "THz for space"
+              ],
+              [
+                "media/pitch/02-thumb.webp",
+                "The problem"
+              ],
+              [
+                "media/pitch/03-thumb.webp",
+                "The product"
+              ],
+              [
+                "media/pitch/04-thumb.webp",
+                "Roadmap"
+              ],
+              [
+                "media/pitch/05-thumb.webp",
+                "Competition"
+              ]
+            ]
+          }
+        },
+        {
+          "custom": "pitch",
+          "id": "pitch-01",
+          "title": "Pitch deck: THz for space",
+          "bg": "#ffffff",
+          "data": {
+            "frame": "media/pitch/01-frame.webp",
+            "scene": "satellite-dark",
+            "text": "media/pitch/01-text.webp",
+            "box": [
+              182,
+              101,
+              1556,
+              878
+            ],
+            "sceneBox": [
+              420,
+              70,
+              1236,
+              695
+            ],
+            "ground": "radial-gradient(2674px 1248px at 50% 1565px,#86D2FB 0%,#002042 76%,#000 98.6%)",
+            "logo": {
+              "color": "#fff"
+            }
+          }
+        },
+        {
+          "custom": "pitch",
+          "id": "pitch-02",
+          "title": "Pitch deck: The problem",
+          "bg": "#ffffff",
+          "data": {
+            "frame": "media/pitch/02-frame.webp",
+            "scene": "signal-icons-pitch",
+            "text": "media/pitch/02-text.webp",
+            "box": [
+              182,
+              102,
+              1556,
+              875
+            ],
+            "labels": [
+              {
+                "x": 317,
+                "t": "High signal loss",
+                "s": "Absorptive materials"
+              },
+              {
+                "x": 776,
+                "t": "Limited scalability",
+                "s": "Restricted size"
+              },
+              {
+                "x": 1244,
+                "t": "Poor availability",
+                "s": "Basic specs only"
+              }
+            ],
+            "logo": {
+              "color": "#fff"
+            }
+          }
+        },
+        {
+          "custom": "pitch",
+          "id": "pitch-03",
+          "title": "Pitch deck: The product",
+          "bg": "#ffffff",
+          "data": {
+            "frame": "media/pitch/03-frame.webp",
+            "logo": {
+              "color": "#0F7BB5",
+              "cover": "#eaebeb"
+            }
+          }
+        },
+        {
+          "custom": "pitch",
+          "id": "pitch-04",
+          "title": "Pitch deck: Roadmap",
+          "bg": "#ffffff",
+          "data": {
+            "frame": "media/pitch/04-frame.webp",
+            "logo": {
+              "color": "#fff",
+              "cover": "#010101"
+            }
+          }
+        },
+        {
+          "custom": "pitch",
+          "id": "pitch-05",
+          "title": "Pitch deck: Competition",
+          "bg": "#ffffff",
+          "data": {
+            "frame": "media/pitch/05-frame.webp",
+            "marks": [
+              {"x": 956.4, "y": 416.8, "w": 72, "color": "#86D2FB", "cover": [954, 411, 77, 38, "#0D161A"]}
+            ],
+            "logo": {
+              "color": "#fff",
+              "cover": "#010101"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Thank you",
+      "slides": [
+        "248:1241"
+      ]
+    }
+  ],
+  "slideOptions": {
+    "230:449": {
+      "title": "Logo on space"
+    },
+    "248:477": {
+      "title": "Dark and light"
+    },
+    "230:458": {
+      "title": "Typefaces"
+    },
+    "230:484": {
+      "title": "Type scale"
+    },
+    "248:838": {
+      "title": "Visuals based on bytes and bits",
+      "custom": "gen",
+      "data": {
+        "src": "scenes/switchboard.html",
+        "box": [
+          0,
+          0,
+          1920,
+          1080
+        ],
+        "full": true,
+        "scrim": 530
+      }
+    },
+    "248:892": {
+      "title": "The glyph set"
+    },
+    "230:61255": {
+      "title": "Website footer",
+      "static": true,
+      "custom": "site"
+    },
+    "230:538": {
+      "title": "Presentation"
+    },
+    "248:1241": {
+      "title": "Thank you"
+    },
+    "263:19473": {
+      "title": "Logo on white, blue and navy",
+      "rects": [
+        {
+          "x": 0,
+          "y": 0,
+          "w": 960,
+          "h": 1080,
+          "c": "#ffffff"
+        },
+        {
+          "x": 960,
+          "y": 0,
+          "w": 960,
+          "h": 546,
+          "c": "#0f7bb5"
+        },
+        {
+          "x": 960,
+          "y": 534,
+          "w": 960,
+          "h": 546,
+          "c": "#011832"
+        }
+      ]
+    },
+    "262:19362": {
+      "title": "Logo with the claim"
+    },
+    "262:19219": {
+      "title": "Space horizon gradient",
+      "custom": "fill"
+    },
+    "293:312": {
+      "title": "Visuals generator",
+      "custom": "gen",
+      "keep": "none",
+      "data": {
+        "src": "tool/index.html?shape=satellite",
+        "box": [
+          0,
+          0,
+          1920,
+          1016
+        ],
+        "full": true,
+        "interactive": true,
+        "note": "Basic version. The generator is fully programmatic, so it can grow: new shapes, new fields and more variations for each one."
+      }
+    },
+    "308:13": {
+      "title": "Opening"
+    },
+    "312:2": {
+      "title": "Built on λ"
+    },
+    "263:19391": {
+      "title": "Drawn, not typed",
+      "custom": "build"
+    }
+  }
+}
