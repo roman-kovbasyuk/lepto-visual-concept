@@ -178,10 +178,169 @@ function lambdaCutout(x,y,width,height,amount){
   return inside;
 }
 
+// All geometry is in the same 100-unit design space, including the glyph masks.
+const signalWaveCycles=5;
+// Density at each rise and fall after the divider, down to silence.
+const signalHalfCycleDensity=[.8,.7,.6,.55,.3,.15,0];
+const signalWaveStart=2, signalWavePeriod=(100-2*signalWaveStart)/signalWaveCycles;
+// The checkbox group is the optical height reference for all three icons.
+const signalIconHalfHeight=36;
+const signalWaveAmplitude=(signalIconHalfHeight-2)*.8*.88;
+function signalWaveCycle(x){
+  return Math.floor((x-signalWaveStart)/signalWavePeriod);
+}
+// After the divider (from the third cycle) the lost signal is drawn at half height.
+const signalLossHeight=.5;
+function signalWaveHeight(x,cycle){
+  const phase=(x-signalWaveStart)/signalWavePeriod-cycle;
+  const sine=-Math.cos(2*Math.PI*phase);
+  const amplitude=signalWaveAmplitude*(cycle>=2?signalLossHeight:1);
+  return 50-amplitude*sine*(1.4-.4*sine*sine);
+}
+// Measure the stroke in character cells, so its width follows the local normal.
+let signalWaveGrid;
+function buildSignalWaveGrid(rows,cols){
+  const path=new Path2D();
+  const steps=Math.max(64,Math.ceil(cols*signalWavePeriod/100)*4)*signalWaveCycles;
+  for(let i=0;i<=steps;i++){
+    const x=signalWaveStart+i*signalWavePeriod*signalWaveCycles/steps;
+    const y=signalWaveHeight(x,signalWaveCycle(x))*rows/100;
+    if(i===0)path.moveTo(x*cols/100,y);
+    else path.lineTo(x*cols/100,y);
+  }
+  const cells=new Uint8Array(rows*cols);
+  const divider=Math.floor((signalWaveStart+2*signalWavePeriod)*cols/100);
+  const top=Math.ceil((50-signalIconHalfHeight)*rows/100-.5);
+  const random=fieldRandom(291);
+  let remainder=.5;
+  for(let col=0;col<cols;col++){
+    if(Math.abs(col-divider)<=2){
+      if(col===divider){
+        for(let row=top;row<rows && (row+.5)*100/rows<=50+signalIconHalfHeight;row+=2){
+          cells[row*cols+col]=1;
+        }
+      }
+      continue;
+    }
+    const x=(col+.5)*100/cols;
+    const position=(x-signalWaveStart)/signalWavePeriod;
+    if(position<0||position>=signalWaveCycles)continue;
+    const candidates=[];
+    for(let row=0;row<rows;row++){
+      if(signalWaveHit.isPointInStroke(path,col+.5,row+.5))candidates.push(row);
+    }
+    let density=1;
+    if(position>=2){
+      const half=(position-2)*2, index=Math.floor(half);
+      const start=signalHalfCycleDensity[index],end=signalHalfCycleDensity[index+1];
+      density=start+(end-start)*(half-index);
+    }
+    // Carry fractional glyphs along x, allowing whole columns to vanish at the tail.
+    const target=candidates.length*density+remainder;
+    const count=Math.floor(target);
+    remainder=target-count;
+    const phase=random();
+    for(let i=0;i<count;i++){
+      const row=candidates[Math.floor((i+phase)*candidates.length/count)];
+      cells[row*cols+col]=1;
+    }
+  }
+  return {rows,cols,cells};
+}
+function signalWaveMask(x,y,rows,cols){
+  if(x<0||x>=100||y<0||y>=100)return 0;
+  if(signalWaveGrid?.rows!==rows||signalWaveGrid.cols!==cols)signalWaveGrid=buildSignalWaveGrid(rows,cols);
+  return signalWaveGrid.cells[Math.floor(y*rows/100)*cols+Math.floor(x*cols/100)];
+}
+const signalParts={
+  standard:{tone:1}, grid:{tone:.58}, inactive:{tone:.55},
+  accent:{tone:1,accent:true}, question:{tone:.75,accent:true}
+};
+function dimensionArrow(along,across,length,head){
+  const depth=Math.min(along,length-along);
+  if(depth<0)return false;
+  return Math.abs(across)<=1 || (depth<=head && Math.abs(Math.abs(across)-depth)<=1);
+}
+function binaryGridRing(x,y,rows,cols){
+  const start=50-signalIconHalfHeight, end=50+signalIconHalfHeight, side=(end-start)/4;
+  const column=Math.floor(x*cols/100), row=Math.floor(y*rows/100);
+  const gridIndex=(v,count)=>Math.floor(v*count/100);
+  const left=gridIndex(start,cols), right=gridIndex(end,cols);
+  const top=gridIndex(start,rows), bottom=gridIndex(end,rows);
+  const localX=column-left,localY=row-top;
+  const head=Math.max(3,Math.round(Math.min(cols,rows)*.07));
+  const inset=Math.ceil(head/2);
+  if(dimensionArrow(localX-inset,localY,right-left-inset,head) ||
+     dimensionArrow(localY-inset,localX,bottom-top-inset,head))return signalParts.accent;
+  if(column<=left||column>right||row<=top||row>bottom)return null;
+  const distance=Math.abs(Math.hypot(x-50,y-50)-signalIconHalfHeight*.72);
+  if(distance<=2.8)return signalParts.standard;
+  if(distance<=5.2)return null;
+  const nearestLine=v=>start+side*Math.round((v-start)/side);
+  const vertical=column<right && (row-top)%2===0 && column===gridIndex(nearestLine(x),cols);
+  const horizontal=row<bottom && (column-left)%2===0 && row===gridIndex(nearestLine(y),rows);
+  return vertical||horizontal ? signalParts.grid : null;
+}
+const signalWaveHit=document.createElement('canvas').getContext('2d');
+signalWaveHit.lineJoin='round';
+signalWaveHit.lineWidth=4;
+const checkboxHit=document.createElement('canvas').getContext('2d');
+checkboxHit.lineCap='round';
+checkboxHit.lineJoin='round';
+const checkboxTick=new Path2D('M-8 0l5.5 5.5L8 -6');
+const checkboxQuestion=new Path2D('M-4.8 -4.3C-4.8 -10.6 5.4 -10.5 5.4 -4.6C5.4 -1 0 -1.2 0 3.2');
+function checkboxMask(x,y,cols){
+  // Place the four centres an integer number of cells from the centre of the group.
+  const offset=Math.round(cols*.20)*100/cols;
+  const dx=x-(x<50?50-offset:50+offset), dy=y-(y<50?50-offset:50+offset);
+  const active=x<50 && y<50;
+  // Measure inward from the outer edge in glyph cells on the square lattice.
+  const pitch=100/cols;
+  const halfSide=Math.round(.163*cols)*pitch;
+  const radius=6.8;
+  const qx=Math.abs(dx)-(halfSide-radius), qy=Math.abs(dy)-(halfSide-radius);
+  const edge=Math.hypot(Math.max(0,qx),Math.max(0,qy))+Math.min(0,Math.max(qx,qy))-radius;
+  if(edge<=0 && edge> -4*pitch)return active?signalParts.standard:signalParts.inactive;
+  checkboxHit.lineWidth=active?3.5:2.8;
+  if(checkboxHit.isPointInStroke(active?checkboxTick:checkboxQuestion,dx,dy))return active?signalParts.standard:signalParts.question;
+  return !active && Math.hypot(dx,dy-7.2)<=1.7 ? signalParts.question : null;
+}
+function signalIconPart(icon,x,y,rows,cols){
+  if(icon===0){
+    if(!signalWaveMask(x,y,rows,cols))return null;
+    const divider=Math.floor((signalWaveStart+2*signalWavePeriod)*cols/100);
+    return Math.floor(x*cols/100)>divider?signalParts.accent:signalParts.standard;
+  }
+  if(icon===1)return binaryGridRing(x,y,rows,cols);
+  return checkboxMask(x,y,cols);
+}
+
+function signalIconMask(icon,x,y){
+  return signalIconPart(icon,x,y,96,96)?.tone??0;
+}
+
+const signalIconScenes=[
+  {id:'signal-loss',name:'Signal loss'},
+  {id:'signal-scalability',name:'Limited scalability'},
+  {id:'signal-availability',name:'Poor availability'}
+].map((scene,signalIcon)=>({
+  ...scene,signalIcon,control:'Icon size',size:[1740,500],
+  mask:(x,y)=>signalIconMask(signalIcon,(x-.5)*(signalIcon===0?110:175)+50,(y-.5)*100+50)
+}));
+function isSignalIconScene(variant){
+  return variant==='signal-icons'||signalIconScenes.some(scene=>scene.id===variant);
+}
+
 const fieldPatterns=[
   {id:'lambda',name:'Lambda field',control:'Lambda size',size:[1828,1020],mask:(x,y)=>!lambdaCutout(x*60,y*32,60,32,.5)},
+  {id:'signal-icons',name:'Signal icons',control:'Icon size',size:[1740,500],mask:(x,y)=>signalIconMask(Math.min(2,Math.floor(x*3)),(x*3%1)*120-10,y*125-12.5)},
+  ...signalIconScenes,
   {id:'poster',name:'Poster',control:'Fold width',size:[940,930],mask:(x,y)=>x<.045||Math.abs(x-.32*Math.abs(2*y-1))<.035||(x>.48*Math.abs(2*y-1)&&x<.54+.40*Math.abs(2*y-1))},
   {id:'c5',name:'C5',control:'Packet length',size:[1680,760],sampler:fiveChannels},
   {id:'aperture',name:'Aperture',size:[1720,860],mask:(x,y)=>Math.abs(y-.5-.43*Math.sin(12*x))<.09||Math.abs(y-.5-.24*Math.cos(12*x))<.08},
-  {id:'switchboard',name:'Switchboard',control:'Output spread',size:[1710,820],sampler:switchboardField}
+  {id:'switchboard',name:'Switchboard',control:'Output spread',size:[1710,820],sampler:switchboardField},
+  // random characters scattered like a star field (artwork.js buildStarField); the mask only draws the library thumbnail
+  // words in one line that move from right to left, split by random characters (artwork.js buildNews)
+  {id:'newsstrip',name:'News strip',control:'Separators',size:[1920,160],mask:(x,y)=>Math.abs(y-.5)<.14&&fieldFraction(x*9.7)<.78},
+  {id:'starfield',name:'Star field',size:[1920,1080],mask:(x,y)=>fieldFraction(Math.sin(x*127.1+y*311.7)*43758.5)<.12}
 ];

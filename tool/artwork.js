@@ -1,16 +1,44 @@
 'use strict';
 const leptoPalette=Object.freeze(['#000000','#020833','#0f7bb5','#31b1e7','#86d2fb','#e6f6ff','#ffffff']);
+const signalAccentColor='#ff5c60';
 function fillMode(value){return value==='palette'?'palette':'solid';}
 // Shared by the editor and standalone scene documents.
 function createLeptoArtwork(params,events={}){
   const id=name=>document.getElementById(name);
   const canvas=id('art'),artboard={width:1920,height:1080};
+  const stage=id('stage'),trafficCanvas=id('trafficArt');
+  let pixelWidth=artboard.width,pixelHeight=artboard.height,exportingAtFullHD=false;
+  function sizeCanvas(target){
+    if(target.width!==pixelWidth)target.width=pixelWidth;
+    if(target.height!==pixelHeight)target.height=pixelHeight;
+  }
+  function resizeSurface(){
+    const rect=stage.getBoundingClientRect();
+    if(!exportingAtFullHD&&(!rect.width||!rect.height))return;
+    // Limit display buffers on very large screens while retaining the 16:9 artboard.
+    const density=Math.min(window.devicePixelRatio||1,6144/rect.width);
+    const w=exportingAtFullHD?artboard.width:Math.max(1,Math.round(rect.width*density));
+    const h=exportingAtFullHD?artboard.height:Math.max(1,Math.round(rect.height*density));
+    if(w===pixelWidth&&h===pixelHeight)return;
+    pixelWidth=w;pixelHeight=h;
+    output?.resize();
+    draw();
+  }
+  function setExportResolution(enabled){
+    exportingAtFullHD=enabled;
+    resizeSurface();
+  }
+  function watchPixelDensity(){
+    const query=matchMedia('(resolution: '+window.devicePixelRatio+'dppx)');
+    query.addEventListener('change',()=>{resizeSurface();watchPixelDensity();},{once:true});
+  }
   function textKey(){return params.shape==='text-3d'?'text3d':'text';}
   const letters = 'LEPTO';
   const fieldLetters='LEPTO·LE→PT…OLE–PTO:LEP+TO';
   const mixedLetters='LE01PTO·10LE→PT01…OLE–10PTO:01LEP+TO';
   const marks=['.·…', '….-', '–—:', ':;→', '←→↔', '↑↓→…', '+=↗—…', '→…—←#%·'];
-  const alphabet=[...new Set(letters+'01'+marks.join('')+'SKGHzX/\\○')].join('');
+  // the Latin letters and digits come last, for the news strip; the older glyphs keep their atlas slots
+  const alphabet=[...new Set(letters+'01'+marks.join('')+'SKGHzX/\\○'+'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789')].join('');
   function mixedGlyph(row,col,light,letter){
     const n=Math.sin(row*127.1+col*311.7)*43758.5453;
     const grain=n-Math.floor(n);
@@ -43,8 +71,10 @@ function createLeptoArtwork(params,events={}){
       }
       const scale=photoFit(photo)*params.scale/100;
       const sx=(params.shape==='satellite'&&params.reverse?-1:1)*scale*w/width,sy=scale*h/height;
-      const tx=w*(.5+params.x/100)-sx*photo.width/2,ty=h*(.5+params.y/100)-sy*photo.height/2;
-      silhouette={path:outline,transform:'matrix('+[sx,0,0,sy,tx,ty].join(' ')+')'};
+      const turn=params.shape==='satellite'&&params.reverse?reversedTurn:0,c=Math.cos(turn),s=Math.sin(turn);
+      const m=[c*sx,s*sx,-s*sy,c*sy];
+      const tx=w*(.5+params.x/100)-(m[0]*photo.width/2+m[2]*photo.height/2),ty=h*(.5+params.y/100)-(m[1]*photo.width/2+m[3]*photo.height/2);
+      silhouette={path:outline,transform:'matrix('+[...m,tx,ty].join(' ')+')'};
     }
     filmGrid.render(w,h,silhouette);
   }
@@ -58,6 +88,8 @@ function createLeptoArtwork(params,events={}){
   const ink=atlas.getContext('2d');
   function font(size){return (params.italic?'italic ':'')+'400 '+size+'px "Fragment Mono", monospace';}
   function outlines(){return fragmentOutlines[params.italic?'italic':'regular'];}
+  // Slots 0–6 hold the palette, 7–22 hold the volume ramp.
+  const signalBaseInk=23, signalAccentInk=24;
   function updateAtlas(){
     ink.clearRect(0,0,atlas.width,atlas.height);
     ink.fillStyle='#fff';
@@ -68,10 +100,12 @@ function createLeptoArtwork(params,events={}){
       ink.restore();
     }
     params.palette.forEach((_,i)=>updateInk(i));
+    updateInk(signalAccentInk,signalAccentColor);
     updateVolumeInks();
     output?.refreshFont?.();
   }
   function updateVolumeInks(){
+    updateInk(signalBaseInk,compositionPalette()?params.palette[4]:params.first);
     const dark=params.colorMode==='solid'?params.first:params.second;
     for(let band=0;band<16;band++){
       const light=band/15;
@@ -83,7 +117,7 @@ function createLeptoArtwork(params,events={}){
     }
   }
   function inkIndex(p){return params.shape==='text-3d'&&!compositionPalette()?7+Math.round((1-p.z)*15):p.ink??0;}
-  function usesInk(){return compositionPalette()||params.shape==='text-3d';}
+  function usesInk(){return compositionPalette()||params.shape==='text-3d'||(params.shape==='field'&&isSignalIconScene(params.variant));}
   function updateInk(index,color=params.palette[index]){
     inkHex[index]=color;
     inkRgb[index]=[1,3,5].map(pos=>parseInt(color.slice(pos,pos+2),16)/255);
@@ -205,6 +239,123 @@ function createLeptoArtwork(params,events={}){
   }
   // At the default glyph size, one monospaced advance occupies one grid column.
   function lineGlyphRatio(pitch){return pitch/(14*.60*46/50);}
+  // Star field: one random character per star.
+  // starSpacing: the mean distance between stars (px). randomness: 0 a regular grid, 100 free positions with gaps.
+  // variation: 0 all stars the same; 100 mostly small and dim stars, a few large bright ones, and many twinkle.
+  function buildStarField(w,h,settings){
+    const S=Math.max(6,settings.starSpacing),R=settings.randomness/100,V=settings.variation/100;
+    const random=fieldRandom(settings.seed);
+    const alphabet=params.waveAlphabet==='binary'?'01':params.waveAlphabet==='mixed'?mixedLetters:fieldLetters;
+    const chars=[...alphabet].filter(c=>c.trim());
+    const cols=Math.max(1,Math.round(w/S)),rows=Math.max(1,Math.round(h/S));
+    const pw=w/cols,ph=h/rows,left=(width-w)/2,top=(height-h)/2;
+    for(let row=0;row<rows;row++)for(let col=0;col<cols;col++){
+      const skip=random(),jx=random()-.5,jy=random()-.5,u=random(),b=random(),tw=random(),speed=.2+random()*.8,phase=random(),pick=random();
+      if(skip<R*.45)continue;
+      const x=left+(col+.5+jx*R*1.6)*pw,y=top+(row+.5+jy*R*1.6)*ph;
+      if(x<left||x>left+w||y<top||y>top+h)continue;
+      const size=1-V*.65+V*1.9*u*u*u;
+      const level=b<.55*V?1:b>1-.18*V?3:2;
+      const twinkle=tw<V*.6;
+      const ratio=.72*size;
+      const cell={row,col,x,y,base:artIndex(chars[Math.floor(pick*chars.length)]),ratio,z:0};
+      cells.push(cell);
+      fieldSamples.push({cell,ratio,sample:t=>{
+        if(!twinkle)return level;
+        const s=Math.sin(2*Math.PI*(t*speed+phase));
+        return s>.8?3:s<-.85?1:level;
+      }});
+    }
+    positionField();
+  }
+  // News strip: the words in capitals in one line, moving from right to left in a seamless loop, split by 1-4 random characters.
+  // Glyph size sets the text size, Grid spacing the letter spacing, the scene slider (structure) the number of separators.
+  const newsWords=['6G','medicine','non-invasive','characterization','security','sensing','detection','materials','imaging',
+    'quantum physics','devices','biology','non-ionising','chemistry','infrared','vis','UV','X-ray'];
+  const newsBright=new Set(['characterization','materials','devices']);
+  const newsMarks='·…→:+↗/—#%○';
+  let newsModel=null;
+  function buildNews(w,h,settings){
+    const random=fieldRandom(settings.seed),amount=settings.structure/100,k=width/artboard.width;
+    const ratio=4*k,em=params.glyph*ratio*46/50,pitch=em*.618*params.spacing/11.5;
+    const words=newsWords.slice();
+    for(let i=words.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[words[i],words[j]]=[words[j],words[i]];}
+    const seq=[];
+    for(const word of words){
+      for(const c of word.toUpperCase())seq.push(c===' '?null:{c,level:newsBright.has(word)?3:2});
+      seq.push(null);
+      const n=1+Math.floor(random()*(1+3*amount));
+      for(let i=0;i<n;i++)seq.push({c:newsMarks[Math.floor(random()*newsMarks.length)],level:1});
+      seq.push(null);
+    }
+    const loop=seq.length*pitch,copies=Math.ceil((w+pitch)/loop)+1,total=copies*loop;
+    const left=(width-w)/2,y=height/2,items=[];
+    for(let copy=0;copy<copies;copy++)seq.forEach((g,i)=>{
+      if(!g)return;
+      const index=alphabet.indexOf(g.c);
+      const cell={row:0,col:i,x:0,y,base:index,letter:index,incoming:index,shift:0,slotWidth:0,ratio,
+        z:g.level===3?.02:g.level===2?.3:.7,ink:g.level===3?6:g.level===2?4:2};
+      cells.push(cell);items.push({cell,at:(copy*seq.length+i)*pitch});
+    });
+    const speed=110*k;
+    newsModel={position(t){
+      for(const {cell,at} of items){const x=((at-t*speed)%total+total)%total;cell.x=left+x+pitch/2;cell.hidden=x>w-pitch/2;}
+    }};
+    newsModel.position(fieldTime);
+  }
+  function buildSignalIcons(w,h,settings,selectedIcon){
+    const lane=w/3;
+    const size=Math.min(lane*.90,h)*(.65+.60*settings.structure/100);
+    const baseCols=Math.max(76,Math.round(size/(params.spacing*.36)));
+    const random=fieldRandom(settings.seed);
+    const payload=params.waveAlphabet==='binary'?'0110100100110110':params.waveAlphabet==='mixed'?mixedLetters:fieldLetters;
+    const bounds=[];
+    for(let icon=0;icon<3;icon++){
+      const squareGrid=icon!==0;
+      const iconHeight=icon===2?size*.88:size;
+      const span=icon===0?Math.min(size*1.25,width/2-size*.46):iconHeight;
+      const gridCols=baseCols*span/size;
+      const cols=squareGrid?2*Math.round(gridCols/2):Math.round(gridCols);
+      const pitch=span/cols,rows=squareGrid?cols:Math.max(21,Math.round(baseCols/1.45)),leading=iconHeight/rows;
+      const ratio=lineGlyphRatio(pitch)*(squareGrid?.80:1);
+      const box={min:Infinity,max:-Infinity};
+      bounds[icon]=box;
+      for(let row=0;row<rows;row++){
+        const phase=Math.floor(random()*payload.length);
+        if(selectedIcon!==undefined && selectedIcon!==icon)continue;
+        for(let col=0;col<cols;col++){
+          const x=100*(col+.5)/cols;
+          const part=signalIconPart(icon,x,100*(row+.5)/rows,rows,cols);
+          if(!part)continue;
+          const binary=icon===1 || (icon===0 && signalWaveCycle(x)>=2);
+          const charColumn=part===signalParts.grid?Math.floor(col/2):col;
+          const chars=binary?'01':payload;
+          const left=col*pitch-span/2;
+          box.min=Math.min(box.min,left);
+          box.max=Math.max(box.max,left+pitch);
+          cells.push({x:left+pitch/2,y:(height-iconHeight)/2+(row+.5)*leading,
+            row,col,section:icon,base:artIndex(chars[(charColumn+phase)%chars.length]),
+            ratio,ink:part.accent?signalAccentInk:signalBaseInk,z:1-part.tone,cellPitch:pitch});
+        }
+      }
+    }
+    if(selectedIcon!==undefined){
+      const box=bounds[selectedIcon];
+      const offset=(width-box.min-box.max)/2;
+      for(const cell of cells)cell.x+=offset;
+      return;
+    }
+    // Measure the two gaps from the occupied glyph cells and centre the whole row.
+    const widths=bounds.map(box=>box.max-box.min);
+    const contentWidth=widths[0]+widths[1]+widths[2];
+    const gap=Math.max(0,Math.min(.75*(lane+bounds[2].min-bounds[1].max),(width-contentWidth)/(.85+1.25)));
+    const leftGap=gap*.85, rightGap=gap*1.25;
+    const left=(width-contentWidth-leftGap-rightGap)/2;
+    const middle=left+widths[0]+leftGap;
+    const starts=[left,middle,middle+widths[1]+rightGap];
+    for(const cell of cells)cell.x+=starts[cell.section]-bounds[cell.section].min;
+
+  }
   function buildPoster(w,h,settings){
     const pitch=w/43,rows=Math.max(6,Math.round(h/(params.spacing*1.36)));
     const left=(width-w+pitch)/2,top=(height-h)/2;
@@ -247,7 +398,10 @@ function createLeptoArtwork(params,events={}){
     const settings=params.fieldSettings[pattern.id];
     const w=width*settings.width/artboard.width,h=height*settings.height/artboard.height;
     colorTop=(height-h)/2;colorBottom=colorTop+h;
+    if(isSignalIconScene(pattern.id)){buildSignalIcons(w,h,settings,pattern.signalIcon);return;}
     if(pattern.id==='poster'){buildPoster(w,h,settings);return;}
+    if(pattern.id==='starfield'){buildStarField(w,h,settings);return;}
+    if(pattern.id==='newsstrip'){buildNews(w,h,settings);return;}
     const {spacing}=params;
     const columns=Math.max(8,Math.round(w/(spacing*.61)));
     const rowSpacing=spacing*(pattern.id==='switchboard'?.86:1.08);
@@ -313,24 +467,34 @@ function createLeptoArtwork(params,events={}){
     }
   }
   function photoFit(photo){return Math.min(width*.9/photo.width,height*.76/photo.height);}
+  // Satellite · reversed is the mirrored satellite turned 15 degrees clockwise (as seen after the mirror).
+  // The cells are built in the space before the mirror, so there the turn is the other way.
+  const reversedTurn=15*Math.PI/180;
+  function photoAngle(){return params.shape==='satellite'&&params.reverse?-reversedTurn:0;}
+  // a point of the turned picture (canvas space before the mirror) back to the unturned picture
+  function photoUnturn(x,y){
+    const a=photoAngle();if(!a)return [x,y];
+    const c=Math.cos(a),s=Math.sin(a),cx=width/2,cy=height/2;
+    return [cx+(x-cx)*c+(y-cy)*s,cy-(x-cx)*s+(y-cy)*c];
+  }
   function buildPhoto(photo){
     const zoom=photoFit(photo);
     const left=width*.5-photo.width*zoom/2;
     const top=height*.5-photo.height*zoom/2;
-    colorTop=top;colorBottom=top+photo.height*zoom;
+    const turn=photoAngle(),hw=photo.width*zoom/2,hh=photo.height*zoom/2;
+    const hx=Math.abs(hw*Math.cos(turn))+Math.abs(hh*Math.sin(turn)),hy=Math.abs(hw*Math.sin(turn))+Math.abs(hh*Math.cos(turn));
+    colorTop=height/2-hy;colorBottom=height/2+hy;
     // Keep sufficient samples across the cylinder to resolve its metallic rim and hatch.
-    const pitch=Math.max(2,params.spacing*(photo.sections?.length ? .43 : .62)), stepX=pitch*.82;
-    const firstRow=Math.max(0,Math.floor(top/pitch));
-    const firstCol=Math.max(0,Math.floor(left/stepX));
+    const pitch=Math.max(2,params.spacing*(photo.pitch??(photo.sections?.length ? .43 : .62))), stepX=pitch*.82;
+    const firstRow=Math.max(0,Math.floor(colorTop/pitch));
+    const firstCol=Math.max(0,Math.floor((width/2-hx)/stepX));
     const etched=params.pattern==='hatch';
     const factor=pitch/params.spacing;
     for(let row=firstRow;(row+.5)*pitch<Math.min(height,colorBottom);row++){
       const y=(row+.5)*pitch;
-      const v=Math.floor((y-top)/zoom);
-      if(v<0||v>=photo.height)continue;
-      for(let col=firstCol;(col+.5)*stepX<Math.min(width,left+zoom*photo.width);col++){
-        const x=(col+.5)*stepX, u=Math.floor((x-left)/zoom);
-        if(u<0||u>=photo.width)continue;
+      for(let col=firstCol;(col+.5)*stepX<Math.min(width,width/2+hx);col++){
+        const x=(col+.5)*stepX,[px,py]=photoUnturn(x,y),u=Math.floor((px-left)/zoom),v=Math.floor((py-top)/zoom);
+        if(u<0||u>=photo.width||v<0||v>=photo.height)continue;
         const sample=photo.bytes[v*photo.width+u];
         if(!sample)continue;
         // Lift dark metal into printable half-tones without flattening specular highlights.
@@ -362,7 +526,9 @@ function createLeptoArtwork(params,events={}){
         base:artIndex(phrase[col]),z:depth,ratio});
     }
   }
-  const satelliteAnchors=[
+  // fixed signal positions around the old satellite picture; the 2026-11-25 satellite uses free positions (empty list)
+  const satelliteAnchors=[];
+  const oldSatelliteAnchors=[
       [.32,.29],[.39,.33],[.43,.27],[.47,.22],[.51,.20],[.57,.12],[.62,.07],
       [.89,.24],[.95,.22],[.90,.31],[.94,.37],[.87,.45],[.93,.50],[.82,.56],
       [.20,.76],[.07,.84],[.025,.94],[.16,.90],[.26,.96],[.05,1.07],[.13,1.21],
@@ -403,7 +569,7 @@ function createLeptoArtwork(params,events={}){
       const halfWidth=em*(1+.85*(phrase.length-1))/2;
       if(x-halfWidth<0||x+halfWidth>width||y-em/2<0||y+em/2>height)continue;
       if(satellite){
-        const px=(x-left)/fit,py=(y-top)/fit;
+        const [qx,qy]=photoUnturn(x,y),px=(qx-left)/fit,py=(qy-top)/fit;
         const rx=(halfWidth+em)/fit,ry=em*1.5/fit;
         let occupied=false;
         for(let sy=Math.max(0,Math.floor(py-ry));sy<=Math.min(photo.height-1,Math.ceil(py+ry))&&!occupied;sy++){
@@ -432,7 +598,7 @@ function createLeptoArtwork(params,events={}){
     const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
     for(let i=0;i<Math.min(320,width*height/5300);i++){
       const x=random()*width,y=random()*height;
-      const u=Math.floor(((params.reverse?width-x:x)-left)/zoom),v=Math.floor((y-top)/zoom);
+      const [qx,qy]=photoUnturn(params.reverse?width-x:x,y),u=Math.floor((qx-left)/zoom),v=Math.floor((qy-top)/zoom);
       // Leave a clear rim around the sampled silhouette.
       let occupied=false;
       for(let dy=-3;dy<=3&&!occupied;dy++)for(let dx=-3;dx<=3;dx++){
@@ -456,10 +622,10 @@ function createLeptoArtwork(params,events={}){
     mask.width=width;mask.height=height;
     m.font=font(300);
     const txt=params[textKey()].trim(), metrics=m.measureText(txt);
-    lambdaMask=null;cells=[];stars=[];extrudedModel=null;fieldSamples=[];fieldFrame=-1;ribbonModel=null;
+    lambdaMask=null;cells=[];stars=[];extrudedModel=null;fieldSamples=[];fieldFrame=-1;ribbonModel=null;newsModel=null;
     const wave=params.shape==='wave',field=params.shape==='field';
     const alphabetDescription=({lepto:'LEPTO + symbols',binary:'binary digits',mixed:'LEPTO + binary + symbols'})[params.waveAlphabet];
-    id('art').setAttribute('aria-label',isPhotoShape()?((params.shape==='ground-antenna'?'Upright ground antenna with three stacked receiver panels and two reflectors':params.reverse?'Mirrored satellite':'Satellite')+' rendered in '+alphabetDescription+(params.shape==='satellite'&&params.stars?' with stars.':'.')):field?fieldPatterns.find(p=>p.id===params.variant).name+' typographic composition with staggered motion in local groups.':wave?'A digital signal travels left to right. Earlier clock-aligned traces form an eye diagram behind the live signal. Drawn with '+alphabetDescription+'.':(params.shape==='text-3d'?'Extruded outline of ':'Outline of ')+txt+' in letters, numbers, arrows and operators.');
+    id('art').setAttribute('aria-label',field&&params.variant==='signal-icons'?'High signal loss, limited scalability and poor availability drawn in glyphs.':isPhotoShape()?((params.shape==='ground-antenna'?'Upright ground antenna with three stacked receiver panels and two reflectors':params.reverse?'Mirrored satellite':'Satellite')+' rendered in '+alphabetDescription+(params.shape==='satellite'&&params.stars?' with stars.':'.')):field?fieldPatterns.find(p=>p.id===params.variant).name+' typographic composition with staggered motion in local groups.':wave?'A digital signal travels left to right. Earlier clock-aligned traces form an eye diagram behind the live signal. Drawn with '+alphabetDescription+'.':(params.shape==='text-3d'?'Extruded outline of ':'Outline of ')+txt+' in letters, numbers, arrows and operators.');
     if(isPhotoShape())buildPhoto(shapePhoto());
     else if(isTraffic()){
       traffic=makeTraffic({width,height,spacing:params.spacing,fast:params.shape==='traffic-fast',bottleneck:params.shape==='traffic-bottleneck',fleetSeed,outline:outlines(),alphabet,glyphIndex:artIndex,alphabetMode:params.waveAlphabet});
@@ -526,7 +692,7 @@ function createLeptoArtwork(params,events={}){
         }
       }
     }
-    runs=wave||isTraffic()||ribbonModel?[]:makeRuns(cells);
+    runs=wave||isTraffic()||ribbonModel||newsModel?[]:makeRuns(cells);
     extrudedModel?.turn(params.turnAngle);
     if(params.signalSymbols&&supportsSignalSymbols()){
       const marks=surroundingSignals();
@@ -571,9 +737,9 @@ function createLeptoArtwork(params,events={}){
       p.letter=p.base;p.incoming=p.base;p.shift=0;p.slotWidth=0;
       previous=p;
     }
-    const active=groups.filter(run=>run.cells.length>=3);
+    const active=groups.filter(run=>run.cells.length>=3||run.cells[0].cellPitch);
     for(const run of active){
-      const pitch=run.cells[1].x-run.cells[0].x;
+      const pitch=run.cells[0].cellPitch??(run.cells[1].x-run.cells[0].x);
       for(const p of run.cells)p.slotWidth=pitch;
     }
     return active;
@@ -593,6 +759,7 @@ function createLeptoArtwork(params,events={}){
       }
       ribbonModel.position(fieldTime,aperturePhase);
     }
+    else if(newsModel){fieldTime+=dt;newsModel.position(fieldTime);}
     else if(fieldSamples.length){fieldTime+=dt;positionField();}
     if(extrudedModel&&params.autoRotate){
       params.turnAngle=(params.turnAngle+dt*36+540)%360-180;
@@ -636,13 +803,29 @@ function createLeptoArtwork(params,events={}){
   function draw(){
     if(!output)return;
     if(isTraffic()){
-      traffic.paint(id('trafficArt'),trafficTime,params);return;
+      sizeCanvas(trafficCanvas);
+      traffic.paint(trafficCanvas,trafficTime,params);return;
     }
     output.begin();
     for(const p of cells)if(!p.hidden)output.glyph(p);
     output.end();
   }
   function glyphTileSize(p){return params.glyph*p.ratio*64/50;}
+  // The box of the visible glyphs after the view transform, as fractions of the frame, for the PNG and SVG export.
+  // A glyph spans about 0.36 em to each side of its centre. null: no glyph cells (traffic), so the whole frame.
+  function contentBox(){
+    if(isTraffic()||!cells.length)return null;
+    const zoom=params.scale/100,dx=width*(.5+params.x/100-.5*zoom),dy=height*(.5+params.y/100-.5*zoom);
+    let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;
+    for(const p of cells){
+      if(p.hidden||(p.visibility??1)<=0)continue;
+      const r=glyphTileSize(p)*46/64*.36+1,s=Math.max(r,(p.slotWidth||0)/2);
+      x0=Math.min(x0,p.x-s);x1=Math.max(x1,p.x+s);y0=Math.min(y0,p.y-r);y1=Math.max(y1,p.y+r);
+    }
+    const X0=Math.max(0,dx+x0*zoom),Y0=Math.max(0,dy+y0*zoom),X1=Math.min(width,dx+x1*zoom),Y1=Math.min(height,dy+y1*zoom);
+    if(!(X1>X0&&Y1>Y0))return null;
+    return {x:X0/width,y:Y0/height,w:(X1-X0)/width,h:(Y1-Y0)/height};
+  }
   function transparentSvg(){
     if(isTraffic())return '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="'+artboard.width+'" height="'+artboard.height+'" viewBox="0 0 '+width+' '+height+'">'+filmGrid.snapshot(width,height)+traffic.svg(trafficTime,params)+'</svg>';
     const num=value=>Number(value.toFixed(4));
@@ -711,7 +894,7 @@ function createLeptoArtwork(params,events={}){
       if(p.shift)paintLetter(p.incoming,p.shift-Math.sign(p.shift));
     }
     return {
-      resize(){target.width=artboard.width;target.height=artboard.height;},
+      resize(){sizeCanvas(target);},
       begin(){ctx.setTransform(target.width/width,0,0,target.height/height,0,0);ctx.clearRect(0,0,width,height);
         ctx.translate(width*(.5+params.x/100),height*(.5+params.y/100));ctx.scale(params.scale/100,params.scale/100);
         ctx.translate(-width*.5,-height*.5);
@@ -739,7 +922,7 @@ function createLeptoArtwork(params,events={}){
   }
   function threeOutput(T,target){
     const renderer=new T.WebGLRenderer({canvas:target,alpha:true,antialias:true,powerPreference:'low-power'});
-    renderer.setClearColor(0,0);renderer.setPixelRatio(1);
+    renderer.setClearColor(0,0);
     const tex=new T.CanvasTexture(atlas);tex.generateMipmaps=true;
     const scene=new T.Scene(),camera=new T.Camera();
     const quad=new T.PlaneGeometry(1,1);
@@ -798,7 +981,8 @@ function createLeptoArtwork(params,events={}){
     let placements,styles,inks,index=0;
     return {
       resize(){
-        renderer.setSize(artboard.width,artboard.height,false);uniforms.screen.value.set(width,height);
+        if(target.width!==pixelWidth||target.height!==pixelHeight)renderer.setSize(pixelWidth,pixelHeight,false);
+        uniforms.screen.value.set(width,height);
         const needed=cells.length;
         if(!placements||placements.count<needed){
           const capacity=Math.max(1,needed);
@@ -832,7 +1016,9 @@ function createLeptoArtwork(params,events={}){
   }
 
   function start(loadThree){
-    updateAtlas();output=canvasOutput(canvas);build();
+    resizeSurface();updateAtlas();output=canvasOutput(canvas);build();
+    new ResizeObserver(resizeSurface).observe(stage);
+    watchPixelDensity();
     Promise.all(['normal','italic'].map(style=>document.fonts.load(style+' 400 46px "Fragment Mono"')))
       .then(()=>{updateAtlas();build();}).catch(()=>{});
     loadThree().then(T=>{
@@ -843,9 +1029,9 @@ function createLeptoArtwork(params,events={}){
       });
     }).catch(()=>{});
   }
-  return {start,build,advance,draw,filmGrid,renderFilm,isTraffic,isPhotoShape,supportsSignalSymbols,
-    transparentSvg,updateAtlas,updateVolumeInks,compositionPalette,
-    get smooth(){return Boolean(lambdaMask||ribbonModel);},
+  return {start,build,advance,draw,setExportResolution,filmGrid,renderFilm,isTraffic,isPhotoShape,supportsSignalSymbols,
+    transparentSvg,contentBox,updateAtlas,updateVolumeInks,compositionPalette,
+    get smooth(){return Boolean(lambdaMask||ribbonModel||newsModel);},
     turn(){extrudedModel?.turn(params.turnAngle);},
     setPhase(value){aperturePhase=value;},
     adjustPhase(value){aperturePhase+=((value-aperturePhase+180)%360+360)%360-180;},

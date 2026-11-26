@@ -11,178 +11,45 @@
     "accent": "#86D2FB",
     "shell": "#05070D"
   },
-  "fonts": [
-    {
-      "family": "Inter",
-      "src": "fonts/Inter-VariableFont_opsz,wght.ttf",
-      "weight": "100 900",
-      "style": "normal"
-    },
-    {
-      "family": "Inter",
-      "src": "fonts/Inter-Italic-VariableFont_opsz,wght.ttf",
-      "weight": "100 900",
-      "style": "italic"
-    },
-    {
-      "family": "JetBrains Mono",
-      "src": "fonts/jetbrainsmono-italic-100.woff2",
-      "weight": "100",
-      "style": "italic"
-    },
-    {
-      "family": "JetBrains Mono",
-      "src": "fonts/jetbrainsmono-italic-200.woff2",
-      "weight": "200",
-      "style": "italic"
-    },
-    {
-      "family": "JetBrains Mono",
-      "src": "fonts/jetbrainsmono-italic-300.woff2",
-      "weight": "300",
-      "style": "italic"
-    },
-    {
-      "family": "JetBrains Mono",
-      "src": "fonts/jetbrainsmono-italic-400.woff2",
-      "weight": "400",
-      "style": "italic"
-    },
-    {
-      "family": "JetBrains Mono",
-      "src": "fonts/jetbrainsmono-italic-500.woff2",
-      "weight": "500",
-      "style": "italic"
-    },
-    {
-      "family": "JetBrains Mono",
-      "src": "fonts/jetbrainsmono-italic-600.woff2",
-      "weight": "600",
-      "style": "italic"
-    },
-    {
-      "family": "JetBrains Mono",
-      "src": "fonts/jetbrainsmono-italic-700.woff2",
-      "weight": "700",
-      "style": "italic"
-    },
-    {
-      "family": "JetBrains Mono",
-      "src": "fonts/jetbrainsmono-italic-800.woff2",
-      "weight": "800",
-      "style": "italic"
-    },
-    {
-      "family": "JetBrains Mono",
-      "src": "fonts/jetbrainsmono-normal-100.woff2",
-      "weight": "100",
-      "style": "normal"
-    },
-    {
-      "family": "JetBrains Mono",
-      "src": "fonts/jetbrainsmono-normal-200.woff2",
-      "weight": "200",
-      "style": "normal"
-    },
-    {
-      "family": "JetBrains Mono",
-      "src": "fonts/jetbrainsmono-normal-300.woff2",
-      "weight": "300",
-      "style": "normal"
-    },
-    {
-      "family": "JetBrains Mono",
-      "src": "fonts/jetbrainsmono-normal-400.woff2",
-      "weight": "400",
-      "style": "normal"
-    },
-    {
-      "family": "JetBrains Mono",
-      "src": "fonts/jetbrainsmono-normal-500.woff2",
-      "weight": "500",
-      "style": "normal"
-    },
-    {
-      "family": "JetBrains Mono",
-      "src": "fonts/jetbrainsmono-normal-600.woff2",
-      "weight": "600",
-      "style": "normal"
-    },
-    {
-      "family": "JetBrains Mono",
-      "src": "fonts/jetbrainsmono-normal-700.woff2",
-      "weight": "700",
-      "style": "normal"
-    },
-    {
-      "family": "JetBrains Mono",
-      "src": "fonts/jetbrainsmono-normal-800.woff2",
-      "weight": "800",
-      "style": "normal"
-    },
-    {
-      "family": "Kumbh Sans",
-      "src": "fonts/kumbhsans-normal-100.woff2",
-      "weight": "100",
-      "style": "normal"
-    },
-    {
-      "family": "Kumbh Sans",
-      "src": "fonts/kumbhsans-normal-200.woff2",
-      "weight": "200",
-      "style": "normal"
-    },
-    {
-      "family": "Kumbh Sans",
-      "src": "fonts/kumbhsans-normal-300.woff2",
-      "weight": "300",
-      "style": "normal"
-    },
-    {
-      "family": "Kumbh Sans",
-      "src": "fonts/kumbhsans-normal-400.woff2",
-      "weight": "400",
-      "style": "normal"
-    },
-    {
-      "family": "Kumbh Sans",
-      "src": "fonts/kumbhsans-normal-500.woff2",
-      "weight": "500",
-      "style": "normal"
-    },
-    {
-      "family": "Kumbh Sans",
-      "src": "fonts/kumbhsans-normal-600.woff2",
-      "weight": "600",
-      "style": "normal"
-    },
-    {
-      "family": "Kumbh Sans",
-      "src": "fonts/kumbhsans-normal-700.woff2",
-      "weight": "700",
-      "style": "normal"
-    },
-    {
-      "family": "Kumbh Sans",
-      "src": "fonts/kumbhsans-normal-800.woff2",
-      "weight": "800",
-      "style": "normal"
-    },
-    {
-      "family": "Kumbh Sans",
-      "src": "fonts/kumbhsans-normal-900.woff2",
-      "weight": "900",
-      "style": "normal"
-    }
-  ],
-  "fontMap": {},
-  "headingFont": "Kumbh Sans",
-  "textFont": "Inter",
+  "fonts": [],
+  "fontMap": {
+    "Kumbh Sans": "Arial",
+    "Inter": "Arial",
+    "JetBrains Mono": "Arial"
+  },
+  "headingFont": "Arial",
+  "textFont": "Arial",
   "commentsLabel": "Comments from design team",
   "scripts": [
-    "custom.js"
+    "custom.js",
+    "pitch/core.js",
+    "pitch/01-cover.js",
+    "pitch/02-lane.js",
+    "pitch/03-thz.js",
+    "pitch/04-space.js",
+    "pitch/05-problem.js",
+    "pitch/06-solution.js",
+    "pitch/07-patent.js",
+    "pitch/08-system.js",
+    "pitch/09-datacenter.js",
+    "pitch/10-competition.js",
+    "pitch/11-market.js",
+    "pitch/12-traction.js",
+    "pitch/13-model.js",
+    "pitch/14-roadmap.js",
+    "pitch/15-founders.js",
+    "pitch/17-ask.js"
   ],
-  "textFix": [],
+  "textFix": [
+    [
+      "Light blue marks data, links and highlights.",
+      "Lepto blue marks data, links and highlights."
+    ],
+    [
+      "Lepto blue takes the logo, links and accents.",
+      "Lepto blue takes the logo, dark blue the links and accents."
+    ]
+  ],
   "sections": [
     {
       "name": "Intro",
@@ -193,6 +60,13 @@
     {
       "name": "Logo",
       "slides": [
+        {
+          "custom": "compare",
+          "id": "logo-compare",
+          "title": "Previous and new",
+          "bg": "#000000",
+          "data": {}
+        },
         "312:2",
         "230:449",
         "263:19473",
@@ -203,6 +77,20 @@
     {
       "name": "Color",
       "slides": [
+        {
+          "custom": "palette",
+          "id": "color-palette",
+          "title": "Brand colors",
+          "bg": "#000000",
+          "data": {}
+        },
+        {
+          "custom": "logocolors",
+          "id": "color-logo",
+          "title": "Logo colors",
+          "bg": "#000000",
+          "data": {}
+        },
         "248:477",
         "262:19219"
       ]
@@ -269,10 +157,10 @@
                 "outline": true
               }
             ],
-            "shift": 150,
+            "shift": 190,
             "notePos": [
               120,
-              204,
+              316,
               780
             ],
             "lead": true
@@ -281,10 +169,10 @@
         {
           "custom": "kv",
           "id": "kv-signal",
-          "title": "Reference: signal icons",
+          "title": "Reference: signal loss",
           "bg": "#000000",
           "data": {
-            "scene": "signal-icons-v3-dark",
+            "scene": "signal-loss-dark",
             "ground": "radial-gradient(3300px 1540px at 50% 1928px,#86D2FB 0%,#002042 76%,#000 98.6%)"
           }
         },
@@ -312,6 +200,7 @@
           "title": "Reference: C5",
           "bg": "#000000",
           "data": {
+            "headScrim": true,
             "scene": "c5"
           }
         },
@@ -321,6 +210,7 @@
           "title": "Reference: aperture",
           "bg": "#000000",
           "data": {
+            "headScrim": true,
             "scene": "aperture"
           }
         },
@@ -333,25 +223,20 @@
         "230:61255",
         {
           "custom": "still",
+          "id": "use-rollup",
+          "title": "Roll-up banner",
+          "bg": "#e7e7e7",
+          "data": {
+            "src": "media/use/rollup.webp"
+          }
+        },
+        {
+          "custom": "still",
           "id": "use-stand",
           "title": "Exhibition stand",
-          "bg": "#0c2f52",
+          "bg": "#05080c",
           "data": {
-            "src": "media/use/stand.webp",
-            "caps": [
-              {
-                "x": 116,
-                "y": 984,
-                "t": "Roll-up banner",
-                "s": "Claim, three benefits and the web address"
-              },
-              {
-                "x": 632,
-                "y": 984,
-                "t": "Wall screen",
-                "s": "Key numbers and charts with the glyph field below"
-              }
-            ]
+            "src": "media/use/stand-wall.webp"
           }
         },
         {
@@ -377,7 +262,22 @@
                 "s": "The logo with the claim",
                 "center": true
               }
-            ]
+            ],
+            "size": [
+              1796,
+              1112
+            ],
+            "locks": [
+              {
+                "x": 1161.7,
+                "y": 266,
+                "w": 149,
+                "c": "#31B1E7",
+                "cc": "#31B1E7",
+                "dc": "rgba(49,177,231,.35)"
+              }
+            ],
+            "fabric": true
           }
         }
       ]
@@ -394,135 +294,173 @@
             "num": "05",
             "name": "Pitch deck",
             "head": "The brand in the\npitch deck",
-            "lead": "The same system carries the investor presentation: the space gradient, glyph visuals, one type hierarchy and calm data slides.",
+            "lead": "The same system carries the investor presentation: the space gradient, live glyph scenes, one type hierarchy and calm data slides.",
             "thumbs": [
               [
-                "media/pitch/01-thumb.webp",
-                "THz for space"
+                "media/pd/thumbs/cover.webp",
+                "Cover"
               ],
               [
-                "media/pitch/02-thumb.webp",
+                "media/pd/thumbs/lane.webp",
+                "Choose your lane"
+              ],
+              [
+                "media/pd/thumbs/problem.webp",
                 "The problem"
               ],
               [
-                "media/pitch/03-thumb.webp",
-                "The product"
+                "media/pd/thumbs/datacenter.webp",
+                "Data center links"
               ],
               [
-                "media/pitch/04-thumb.webp",
-                "Roadmap"
-              ],
-              [
-                "media/pitch/05-thumb.webp",
-                "Competition"
+                "media/pd/thumbs/market.webp",
+                "Market"
               ]
             ]
           }
         },
         {
-          "custom": "pitch",
-          "id": "pitch-01",
+          "custom": "pd",
+          "id": "pd-01",
+          "title": "Pitch deck: Lepto AG",
+          "bg": "#000000",
+          "data": {
+            "layout": "cover"
+          }
+        },
+        {
+          "custom": "pd",
+          "id": "pd-02",
+          "title": "Pitch deck: Choose your lane",
+          "bg": "#000000",
+          "data": {
+            "layout": "lane"
+          }
+        },
+        {
+          "custom": "pd",
+          "id": "pd-03",
+          "title": "Pitch deck: Why terahertz",
+          "bg": "#000000",
+          "data": {
+            "layout": "thz"
+          }
+        },
+        {
+          "custom": "pd",
+          "id": "pd-04",
           "title": "Pitch deck: THz for space",
-          "bg": "#ffffff",
+          "bg": "#000000",
           "data": {
-            "frame": "media/pitch/01-frame.webp",
-            "scene": "satellite-dark",
-            "text": "media/pitch/01-text.webp",
-            "box": [
-              182,
-              101,
-              1556,
-              878
-            ],
-            "sceneBox": [
-              420,
-              70,
-              1236,
-              695
-            ],
-            "ground": "radial-gradient(2674px 1248px at 50% 1565px,#86D2FB 0%,#002042 76%,#000 98.6%)",
-            "logo": {
-              "color": "#fff"
-            }
+            "layout": "space"
           }
         },
         {
-          "custom": "pitch",
-          "id": "pitch-02",
+          "custom": "pd",
+          "id": "pd-05",
           "title": "Pitch deck: The problem",
-          "bg": "#ffffff",
+          "bg": "#000000",
           "data": {
-            "frame": "media/pitch/02-frame.webp",
-            "scene": "signal-icons-pitch",
-            "text": "media/pitch/02-text.webp",
-            "box": [
-              182,
-              102,
-              1556,
-              875
-            ],
-            "labels": [
-              {
-                "x": 317,
-                "t": "High signal loss",
-                "s": "Absorptive materials"
-              },
-              {
-                "x": 776,
-                "t": "Limited scalability",
-                "s": "Restricted size"
-              },
-              {
-                "x": 1244,
-                "t": "Poor availability",
-                "s": "Basic specs only"
-              }
-            ],
-            "logo": {
-              "color": "#fff"
-            }
+            "layout": "problem"
           }
         },
         {
-          "custom": "pitch",
-          "id": "pitch-03",
-          "title": "Pitch deck: The product",
-          "bg": "#ffffff",
+          "custom": "pd",
+          "id": "pd-06",
+          "title": "Pitch deck: Lepto's solution",
+          "bg": "#000000",
           "data": {
-            "frame": "media/pitch/03-frame.webp",
-            "logo": {
-              "color": "#0F7BB5",
-              "cover": "#eaebeb"
-            }
+            "layout": "solution"
           }
         },
         {
-          "custom": "pitch",
-          "id": "pitch-04",
-          "title": "Pitch deck: Roadmap",
-          "bg": "#ffffff",
+          "custom": "pd",
+          "id": "pd-07",
+          "title": "Pitch deck: Patented technology",
+          "bg": "#000000",
           "data": {
-            "frame": "media/pitch/04-frame.webp",
-            "logo": {
-              "color": "#fff",
-              "cover": "#010101"
-            }
+            "layout": "patent"
           }
         },
         {
-          "custom": "pitch",
-          "id": "pitch-05",
+          "custom": "pd",
+          "id": "pd-08",
+          "title": "Pitch deck: Components in a THz link",
+          "bg": "#000000",
+          "data": {
+            "layout": "system"
+          }
+        },
+        {
+          "custom": "pd",
+          "id": "pd-09",
+          "title": "Pitch deck: Data center links",
+          "bg": "#000000",
+          "data": {
+            "layout": "datacenter"
+          }
+        },
+        {
+          "custom": "pd",
+          "id": "pd-10",
           "title": "Pitch deck: Competition",
-          "bg": "#ffffff",
+          "bg": "#000000",
           "data": {
-            "frame": "media/pitch/05-frame.webp",
-            "marks": [
-              {"x": 956.4, "y": 416.8, "w": 72, "color": "#86D2FB", "cover": [954, 411, 77, 38, "#0D161A"]}
-            ],
-            "logo": {
-              "color": "#fff",
-              "cover": "#010101"
-            }
+            "layout": "competition"
+          }
+        },
+        {
+          "custom": "pd",
+          "id": "pd-11",
+          "title": "Pitch deck: Market",
+          "bg": "#000000",
+          "data": {
+            "layout": "market"
+          }
+        },
+        {
+          "custom": "pd",
+          "id": "pd-12",
+          "title": "Pitch deck: Market expectation",
+          "bg": "#000000",
+          "data": {
+            "layout": "traction"
+          }
+        },
+        {
+          "custom": "pd",
+          "id": "pd-13",
+          "title": "Pitch deck: Business model",
+          "bg": "#000000",
+          "data": {
+            "layout": "model"
+          }
+        },
+        {
+          "custom": "pd",
+          "id": "pd-14",
+          "title": "Pitch deck: Roadmap",
+          "bg": "#000000",
+          "data": {
+            "layout": "roadmap"
+          }
+        },
+        {
+          "custom": "pd",
+          "id": "pd-15",
+          "title": "Pitch deck: The founders",
+          "bg": "#000000",
+          "data": {
+            "layout": "founders"
+          }
+        },
+        {
+          "custom": "pd",
+          "id": "pd-17",
+          "title": "Pitch deck: The ask",
+          "bg": "#000000",
+          "data": {
+            "layout": "ask"
           }
         }
       ]
@@ -536,13 +474,34 @@
   ],
   "slideOptions": {
     "230:449": {
-      "title": "Logo on space"
+      "title": "Logo on space",
+      "photos": {
+        "4": {
+          "src": "media/logo/lepto-f2.svg",
+          "h": 251.72
+        }
+      }
     },
     "248:477": {
-      "title": "Dark and light"
+      "title": "Dark and light",
+      "photos": {
+        "5": {
+          "src": "media/logo/lepto.svg",
+          "h": 47.91
+        },
+        "10": {
+          "src": "media/logo/lepto.svg",
+          "h": 73.08
+        },
+        "15": {
+          "src": "media/logo/lepto-blue.svg",
+          "h": 73.08
+        }
+      }
     },
     "230:458": {
-      "title": "Typefaces"
+      "title": "Typefaces",
+      "custom": "typefaces"
     },
     "230:484": {
       "title": "Type scale"
@@ -560,10 +519,22 @@
         ],
         "full": true,
         "scrim": 530
+      },
+      "photos": {
+        "6": {
+          "src": "media/logo/lepto.svg",
+          "h": 47.91
+        }
       }
     },
     "248:892": {
-      "title": "The glyph set"
+      "title": "The glyph set",
+      "photos": {
+        "40": {
+          "src": "media/logo/lepto.svg",
+          "h": 47.91
+        }
+      }
     },
     "230:61255": {
       "title": "Website footer",
@@ -574,7 +545,13 @@
       "title": "Presentation"
     },
     "248:1241": {
-      "title": "Thank you"
+      "title": "Thank you",
+      "photos": {
+        "1": {
+          "src": "media/logo/lepto.svg",
+          "h": 81.2
+        }
+      }
     },
     "263:19473": {
       "title": "Logo on white, blue and navy",
@@ -600,14 +577,40 @@
           "h": 546,
           "c": "#011832"
         }
-      ]
+      ],
+      "photos": {
+        "3": {
+          "src": "media/logo/lepto-blue.svg",
+          "h": 225.74
+        },
+        "6": {
+          "src": "media/logo/lepto-f2.svg",
+          "h": 225.74
+        },
+        "7": {
+          "src": "media/logo/lepto-f2.svg",
+          "h": 225.74
+        }
+      }
     },
     "262:19362": {
-      "title": "Logo with the claim"
+      "title": "Logo with the claim",
+      "photos": {
+        "4": {
+          "src": "media/logo/lepto-f2.svg",
+          "h": 225.74
+        }
+      }
     },
     "262:19219": {
       "title": "Space horizon gradient",
-      "custom": "fill"
+      "custom": "fill",
+      "photos": {
+        "5": {
+          "src": "media/logo/lepto.svg",
+          "h": 47.91
+        }
+      }
     },
     "293:312": {
       "title": "Visuals generator",
@@ -630,11 +633,27 @@
       "title": "Opening"
     },
     "312:2": {
-      "title": "Built on λ"
+      "title": "Built on λ",
+      "photos": {
+        "5": {
+          "src": "media/logo/lepto.svg",
+          "h": 47.91
+        },
+        "11": {
+          "src": "media/logo/lepto.svg",
+          "h": 178.64
+        }
+      }
     },
     "263:19391": {
       "title": "Drawn, not typed",
-      "custom": "build"
+      "custom": "build",
+      "photos": {
+        "7": {
+          "src": "media/logo/lepto.svg",
+          "h": 47.91
+        }
+      }
     }
   }
 }

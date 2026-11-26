@@ -1,0 +1,22 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="290.747" height="99.7466" viewBox="0 0 290.747 99.7466" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Vector 13" filter="url(#filter0_if_0_5)">
+<path d="M240.873 13.8733H49.8733C29.991 13.8733 13.8733 29.991 13.8733 49.8733C13.8733 69.7556 29.991 85.8733 49.8733 85.8733H240.873C260.756 85.8733 276.873 69.7556 276.873 49.8733C276.873 29.991 260.756 13.8733 240.873 13.8733Z" fill="url(#paint0_radial_0_5)"/>
+</g>
+<defs>
+<filter id="filter0_if_0_5" x="0" y="0" width="290.747" height="99.7466" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dy="3.69955"/>
+<feGaussianBlur stdDeviation="4.99439"/>
+<feComposite in2="hardAlpha" operator="arithmetic" k2="-1" k3="1"/>
+<feColorMatrix type="matrix" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1 0"/>
+<feBlend mode="normal" in2="shape" result="effect1_innerShadow_0_5"/>
+<feGaussianBlur stdDeviation="0" result="effect2_foregroundBlur_0_5"/>
+</filter>
+<radialGradient id="paint0_radial_0_5" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(118.04 49.8733) scale(158.833 36)">
+<stop stop-color="white" stop-opacity="0"/>
+<stop offset="1" stop-color="#D485FF" stop-opacity="0.28"/>
+</radialGradient>
+</defs>
+</svg>

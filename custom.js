@@ -4,10 +4,26 @@
    gen   — the live generator in a Figma slide: the Switchboard field on "From one glyph", the full app on "Visuals generator".
    fill  — the space gradient fills from black; the three colour dots open out of one circle: 1, 2, 3.
    site  — the website footer, built in HTML, with the live ground antenna scene in the call-to-action band.
+   pd    — the pitch deck slides (pitch/core.js and pitch/*.js) as live HTML at full size, with live generator scenes.
    still — a still picture with captions (exhibition stand), no motion.
-   build — "Drawn, not typed": guide lines draw in, then the ovals and stems, then the logo.
+   build — "Drawn, not typed": guide lines draw in, then the ovals and stems, then the logo (all drawn in code).
+   typefaces — "Typefaces" shows the brand font, Arial. All type on the slides is set in Arial.
+   logo colours — the logo is Lepto blue (#31B1E7) on dark and on white grounds, white on blue grounds.
+   compare — "Previous and new": the previous and the new logo on the same guides, with a switch: Previous · New · Overlay.
    A scene runs only while its slide is open. */
 (function () {
+  /* solo — "?solo" in the URL shows only the slide at 1920 x 1080, with no deck chrome and no transitions
+     (for the Figma handover capture and for stills) */
+  if (/[?&]solo\b/.test(location.search)) {
+    document.documentElement.classList.add('solo');
+    const so = document.createElement('style');
+    so.textContent = 'html.solo,html.solo body{width:1920px;height:1080px;overflow:hidden;margin:0;background:#000}'
+      + 'html.solo .rail,html.solo .strip,html.solo .navfloat,html.solo .notes,html.solo .pre,html.solo .tip{display:none!important}'
+      + 'html.solo .app{position:static;display:block}html.solo .stage,html.solo .viewport{position:static}'
+      + 'html.solo #frame{position:fixed!important;left:0!important;top:0!important;transform:none!important;border-radius:0!important;box-shadow:none!important}'
+      + 'html.solo *,html.solo *::before,html.solo *::after{transition:none!important;animation-duration:0s!important;animation-delay:0s!important}';
+    document.head.appendChild(so);
+  }
   const css = document.createElement('style');
   css.textContent = `
 .gen-box{position:absolute;overflow:hidden;background:#000;z-index:2}
@@ -15,20 +31,22 @@
 .gen-box.boxed{border-radius:12px;box-shadow:0 0 0 1px rgba(255,255,255,.14)}
 .gen-box iframe{width:100%;height:100%;border:0;display:block;opacity:0;transition:opacity .6s ease}
 .gen-box iframe.on{opacity:1}
-.kv .kv-logo,.kv .kv-tag{z-index:3}
+.kv .kv-tag{z-index:3}
+.kv-scrim{position:absolute;left:0;top:0;width:1200px;height:620px;z-index:2;pointer-events:none;background:radial-gradient(farthest-side at 0 0,rgba(0,0,0,.92) 45%,rgba(0,0,0,0))}
+.kv-h1{position:absolute;left:120px;top:204px;z-index:3;margin:0;font:500 76px/79.8px Arial,sans-serif;letter-spacing:-2.66px;color:#31B1E7;white-space:pre}
 .kv-screen .gen-box{background:transparent;mix-blend-mode:screen}
-.kv-label{position:absolute;right:120px;top:100px;z-index:3;margin:0;font:500 22px/1.2 Inter,sans-serif;color:#86D2FB;text-align:right}
+.kv-label{position:absolute;right:120px;top:100px;z-index:3;margin:0;font:500 22px/1.2 Arial,sans-serif;color:#86D2FB;text-align:right}
 .kv-label span{color:rgba(255,255,255,.62);font-weight:400}
 .kv-label span::before{content:"·";margin:0 .55em;color:rgba(255,255,255,.4)}
-.kv-note{position:absolute;right:120px;top:146px;width:560px;z-index:3;margin:0;font:400 22px/1.45 Inter,sans-serif;color:rgba(255,255,255,.74)}
-.kv-note.lead{font:500 44px/1.2 "Kumbh Sans",sans-serif;letter-spacing:-.01em;color:#fff}
+.kv-note{position:absolute;right:120px;top:146px;width:560px;z-index:3;margin:0;font:400 22px/1.45 Arial,sans-serif;color:rgba(255,255,255,.74)}
+.kv-note.lead{font:500 44px/1.15 Arial,sans-serif;letter-spacing:-.01em;color:#fff}
 .kv-note.lead span{color:rgba(255,255,255,.6)}
-.kv-big{position:absolute;z-index:3;margin:0;font:500 200px/1 "Kumbh Sans",sans-serif;letter-spacing:-.035em;color:#fff}
+.kv-big{position:absolute;z-index:3;margin:0;font:500 200px/1 Arial,sans-serif;letter-spacing:-.035em;color:#fff}
 .kv-big.outline{color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.5)}
-.kv-head{position:absolute;left:120px;top:204px;z-index:3;margin:0;font:500 76px/80.56px "Kumbh Sans",sans-serif;letter-spacing:-2.66px;color:#fff;white-space:pre}
-.gen-note{position:absolute;left:0;top:1016px;width:1920px;height:64px;box-sizing:border-box;padding:0 40px;display:flex;align-items:center;background:#000;border-top:1px solid rgba(255,255,255,.12);font:400 22px/1 Inter,sans-serif;color:rgba(255,255,255,.62);z-index:3}
+.kv-head{position:absolute;left:120px;top:204px;z-index:3;margin:0;font:500 76px/80.56px Arial,sans-serif;letter-spacing:-2.66px;color:#fff;white-space:pre}
+.gen-note{position:absolute;left:0;top:1016px;width:1920px;height:64px;box-sizing:border-box;padding:0 40px;display:flex;align-items:center;background:#000;border-top:1px solid rgba(255,255,255,.12);font:400 22px/1 Arial,sans-serif;color:rgba(255,255,255,.62);z-index:3}
 .gen-note b{color:#86D2FB;font-weight:500;margin-right:16px}
-.site{position:absolute;left:323px;top:14px;width:1729px;height:1446px;transform:scale(.73685);transform-origin:0 0;overflow:hidden;background:#010101;color:#fff;font-family:Inter,sans-serif}
+.site{position:absolute;left:323px;top:14px;width:1729px;height:1446px;transform:scale(.73685);transform-origin:0 0;overflow:hidden;background:#010101;color:#fff;font-family:Arial,sans-serif}
 .site *{box-sizing:border-box}
 .site .s-band{position:absolute;left:0;top:0;width:1729px;height:797px;overflow:hidden;background:radial-gradient(2440px 1137px at 50% 1424px,#86D2FB 0%,#002042 76%,#000 98.6%)}  /* the space horizon gradient, full width */
 .site .s-band .gen-box{background:transparent;mix-blend-mode:screen}
@@ -37,48 +55,134 @@
 .site .s-v{top:0;width:1px;height:1446px}.site .s-h{left:0;height:1px;width:1729px}
 .site .s-arc{position:absolute;width:1249px;height:1249px;border:1px solid rgba(255,255,255,.12);border-radius:50%}
 .site .s-t{position:absolute;margin:0;white-space:pre-line}
-.site .s-btn{position:absolute;left:656px;top:612px;width:154px;height:53px;border-radius:999px;background:#fff;color:#010101;font:500 20.4px/53px Inter,sans-serif;text-align:center}
+.site .s-btn{position:absolute;left:656px;top:612px;width:154px;height:53px;border-radius:999px;background:#fff;color:#010101;font:500 20.4px/53px Arial,sans-serif;text-align:center}
 .site .s-cap{font-size:15.6px;letter-spacing:.08em;color:rgba(255,255,255,.5);line-height:22px}
 .site .s-link{font-size:20.4px;line-height:41px;color:rgba(255,255,255,.9)}
-.sec-num{position:absolute;left:120px;top:78px;margin:0;font:400 24px/28.8px Inter,sans-serif;color:rgba(255,255,255,.5)}
+.sec-num{position:absolute;left:120px;top:78px;margin:0;font:400 24px/28.8px Arial,sans-serif;color:rgba(255,255,255,.5)}
 .sec-num b{color:#86D2FB;font-weight:500;margin-right:14px}
 .sec-line{position:absolute;left:0;width:1920px;height:1px;background:rgba(255,255,255,.14)}
 .sec-logo{position:absolute;left:1682px;top:70px;width:118px}
-.sec-head{position:absolute;left:120px;top:204px;margin:0;font:500 76px/80.56px "Kumbh Sans",sans-serif;letter-spacing:-2.66px;color:#fff;white-space:pre}
-.sec-lead{position:absolute;left:1040px;top:214px;width:760px;margin:0;font:400 26px/1.4 Inter,sans-serif;color:rgba(255,255,255,.74)}
+.sec-head{position:absolute;left:120px;top:204px;margin:0;font:500 76px/80.56px Arial,sans-serif;letter-spacing:-2.66px;color:#fff;white-space:pre}
+.sec-lead{position:absolute;left:1040px;top:214px;width:760px;margin:0;font:400 26px/1.4 Arial,sans-serif;color:rgba(255,255,255,.74)}
+/* palette — "Brand colors": the colors as a sphere rising from the bottom edge; ring areas follow the share of a page */
+.pal-ring{position:absolute;left:960px;top:1080px;border-radius:50%;cursor:pointer;transform:translate(-50%,-50%) scale(0);transition:transform 1.4s cubic-bezier(.2,.7,.2,1) var(--d),opacity .35s ease,filter .35s ease}
+.is-shown .pal-ring{transform:translate(-50%,-50%) scale(1)}
+/* the other rings darken (opaque), so the picked ring shows only its own band */
+.pal.pick .pal-ring:not(.on){filter:brightness(.26) saturate(.7)}
+/* after the reveal (.ready): the picked ring grows, the others shrink, so its band gets wider on both sides */
+.pal.ready .pal-ring{transition:transform .45s cubic-bezier(.2,.7,.2,1),filter .35s ease}
+.pal.ready.pick .pal-ring{transform:translate(-50%,-50%) scale(.94)}
+.pal.ready.pick .pal-ring.on{transform:translate(-50%,-50%) scale(1.06)}
+/* the labels dim with a filter, so the reveal (opacity) keeps its own timing */
+.pal .pal-tag{transition:opacity .7s var(--ease) var(--d,0s),transform .8s var(--ease) var(--d,0s),filter .35s ease}
+.pal.pick .pal-tag{filter:opacity(0)}
+/* the readout sits on the band of its color, centred on the sphere axis */
+.pal-read{position:absolute;z-index:3;left:960px;margin:0;text-align:center;white-space:nowrap;pointer-events:none;transform:translate(-50%,-50%);
+  font:400 30px/1.1 Arial,sans-serif;letter-spacing:-.4px;transition:top .45s cubic-bezier(.2,.7,.2,1),color .3s ease,opacity .7s var(--ease) var(--d,0s)}
+.pal-read span{display:block;margin-top:6px;font-size:16px;letter-spacing:.6px;opacity:.75}
+.pal-read em{display:block;margin-bottom:6px;font:500 13px/16px Arial,sans-serif;font-style:normal;letter-spacing:1.6px;text-transform:uppercase;opacity:.75}
+.pal-read em:empty{display:none}
+.pal-read{opacity:0}.is-shown .pal-read{opacity:1}
+.pal-tag{position:absolute;bottom:34px;margin:0;text-align:center;font:400 22px/1.2 Arial,sans-serif;white-space:nowrap}
+.pal-tag span{display:block;margin-top:4px;font-size:14px;letter-spacing:.6px;opacity:.7}
+/* logo colors — two halves: the logo in Lepto blue on white and on black */
+.lc-half{position:absolute;top:0;width:960px;height:1080px}
+.lc-logo{position:absolute;top:470px;width:560px}
+.lc-logo svg{display:block;width:100%}
+.lc-tag{position:absolute;bottom:72px;margin:0;font:400 26px/1.2 Arial,sans-serif}
+.lc-tag span{display:block;margin-top:6px;font-size:18px;letter-spacing:.6px;opacity:.6}
 .sec-thumb{position:absolute;top:540px;margin:0}
 .sec-thumb img{display:block;width:100%;border-radius:6px;box-shadow:0 0 0 1px rgba(255,255,255,.14)}
-.sec-thumb figcaption{margin-top:14px;font:400 20px/1.3 Inter,sans-serif;color:rgba(255,255,255,.62)}
-.sec-foot{position:absolute;left:120px;top:1000px;margin:0;font:400 20px/24px Inter,sans-serif;color:rgba(255,255,255,.5)}
-.pitch-box{position:absolute;overflow:hidden;background:#000;box-shadow:0 12px 40px rgba(2,8,51,.18);isolation:isolate}
-.pitch-box .gen-box{background:transparent}
-.pitch-box.screened .gen-box{mix-blend-mode:screen}
-.pitch-label{position:absolute;top:634px;z-index:4;transform:translateX(-50%);margin:0;text-align:center;white-space:nowrap}
-.pitch-label b{display:block;font:400 35.66px/39.94px "Kumbh Sans",sans-serif;letter-spacing:-1.07px;color:#fff}
-.pitch-label span{display:block;margin-top:14px;font:400 21.07px/29.92px Inter,sans-serif;color:rgba(255,255,255,.6)}
-.pitch-logo{position:absolute;z-index:6;width:95.3px;padding:0}
-.pitch-logo svg{display:block;width:100%}
-.pitch-cover{position:absolute;z-index:5}
-.pitch-text{position:absolute;left:0;top:0;width:100%;height:100%;mix-blend-mode:screen;pointer-events:none;z-index:3}
+.sec-thumb figcaption{margin-top:14px;font:400 20px/1.3 Arial,sans-serif;color:rgba(255,255,255,.62)}
+.sec-foot{position:absolute;left:120px;top:1000px;margin:0;font:400 20px/24px Arial,sans-serif;color:rgba(255,255,255,.5)}
+.mock{position:absolute;transform-origin:0 0;pointer-events:none}
+.mock>*{position:absolute;margin:0}
+.lk-logo svg{display:block;width:100%}
+.lk-div{width:1px}
+/* the claim: Arial Regular in sentence case, no extra tracking (on "Logo with the claim" and on the mockups) */
+.lk-claim{font-family:Arial,sans-serif;font-weight:400;letter-spacing:0;text-transform:none;white-space:nowrap}
+.slide[data-id="262:19362"] .el.t span{font-weight:400!important;letter-spacing:0!important;text-transform:none!important}
+.fabric .mock{opacity:.9}
+.lg-set{position:absolute;left:0;top:0;width:1920px;height:1080px;pointer-events:none;transition:opacity .5s ease}
 .still-img{position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:cover}
 .still-img.contain{object-fit:contain}
 .still-cap.center{transform:translateX(-50%);text-align:center}
-.still-cap{position:absolute;margin:0;font:500 24px/1.3 Inter,sans-serif;color:#fff}
+.still-cap{position:absolute;margin:0;font:500 24px/1.3 Arial,sans-serif;color:#fff}
 .still-cap span{display:block;font-weight:400;font-size:20px;color:rgba(255,255,255,.62);margin-top:4px}
-.kv .kv-logo{position:absolute;left:120px;top:80px;width:170px}
-.kv .kv-tag{position:absolute;left:120px;bottom:110px;margin:0;font:300 44px/1.45 "Kumbh Sans",sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#fff;white-space:pre}
+.kv .kv-tag{position:absolute;left:120px;bottom:110px;margin:0;font:300 44px/1.45 Arial,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#fff;white-space:pre}
 .bld .el.b-line{transform-origin:0 50%;transition:opacity .2s linear var(--d),transform 1s cubic-bezier(.2,.7,.2,1) var(--d)}
 .bld:not(.is-shown) .el.b-line{transform:scaleX(0);opacity:1}
 .bld .el.b-stem{transform-origin:50% 0;transition:opacity .2s linear var(--d),transform .9s cubic-bezier(.2,.7,.2,1) var(--d)}
 .bld:not(.is-shown) .el.b-stem{transform:scaleY(0);opacity:1}
 .bld .el.b-oval{transition:opacity .8s cubic-bezier(.2,.7,.2,1) var(--d),transform 1s cubic-bezier(.2,.7,.2,1) var(--d)}
 .bld:not(.is-shown) .el.b-oval{transform:scale(.8)}
+.lg-line{position:absolute;left:120px;width:1680px;height:2px;margin-top:-1px;background:rgba(134,210,251,.42)}
+.lg-lab{position:absolute;left:120px;margin:0;font:500 15px/18px Arial,sans-serif;letter-spacing:1.8px;text-transform:uppercase;color:#86D2FB;white-space:nowrap}
+.lg-lab.r{left:auto;right:120px;text-align:right}
+.lg-logo{position:absolute}
+.lg-logo svg{display:block;width:100%;height:100%}
+.lg-oval{position:absolute;box-sizing:border-box;border:1.5px solid #0F7BB5;border-radius:50%}
+.lg-stem{position:absolute;background:#0F7BB5}
+.lg-stroke{position:absolute;margin:0;padding:3px 7px;background:#000;font:500 15px/16px Arial,sans-serif;color:#86D2FB;white-space:nowrap}
+.cmp-lead{position:absolute;left:1080px;top:214px;width:720px;margin:0;font:400 24px/33.6px Arial,sans-serif;color:rgba(255,255,255,.74)}
+.cmp .cmp-l,.cmp .cmp-lab{transition:top .9s cubic-bezier(.2,.7,.2,1)}
+.cmp .cmp-val{margin-left:14px;color:rgba(255,255,255,.62)}
+.cmp-ghost{position:absolute;left:120px;width:1680px;height:0;border-top:2px dashed rgba(134,210,251,.5);margin-top:-1px;opacity:0;transition:opacity .5s ease}
+.cmp[data-mode="over"] .cmp-ghost{opacity:1}
+.cmp-logo{transition:opacity .7s cubic-bezier(.2,.7,.2,1)}
+.cmp .is-prev{opacity:1}.cmp .is-now,.cmp .is-outline{opacity:0}
+.cmp[data-mode="now"] .is-prev{opacity:0}.cmp[data-mode="now"] .is-now{opacity:1}
+.cmp[data-mode="over"] .is-outline{opacity:1}
+.cmp[data-mode="over"] .is-prev path{fill:#0F7BB5}
+.cmp.no-anim *{transition:none!important}
+.cmp-switch{position:absolute;left:960px;top:872px;transform:translateX(-50%);display:flex;gap:4px;padding:4px;border-radius:999px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2);z-index:5}
+.cmp-switch button{all:unset;cursor:pointer;padding:12px 26px;border-radius:999px;font:500 20px/24px Arial,sans-serif;color:rgba(255,255,255,.74);transition:background .3s,color .3s}
+.cmp-switch button b{font-weight:500;color:rgba(255,255,255,.4);margin-right:10px}
+.cmp-switch button:hover{color:#fff}
+.cmp-switch button[aria-checked="true"]{background:#86D2FB;color:#000}
+.cmp-switch button[aria-checked="true"] b{color:rgba(0,0,0,.45)}
+.cmp-switch button:focus-visible{outline:2px solid #86D2FB;outline-offset:2px}
+/* the brand font: Arial for all type on the slides (the Figma text is in Kumbh Sans, Inter and JetBrains Mono) */
+.slide *{font-family:Arial,sans-serif!important}
+.slide .f-bold,.slide .f-bold *{font-weight:700!important}
 .bld .el.b-logo{transition:opacity 1.2s cubic-bezier(.2,.7,.2,1) var(--d),transform 1.2s cubic-bezier(.2,.7,.2,1) var(--d)}`;
   document.head.appendChild(css);
 
-  const LOGO = '<svg viewBox="0 0 620 233" fill="none" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" fill="#fff" d="M19.0781 0C47.3512 0 64.4592 12.5279 73.3633 34.6973L83.5576 60.0811L83.6084 60.208L150.07 232.837H129.712L74.501 89.4346L31.377 195.483H11.2998L10.9902 195.376L64.4951 63.5996L55.7314 41.7783C49.7193 26.8094 39.1894 19 19.0781 19H0V0H19.0781ZM329.266 55.8125C365.496 55.8125 394.867 87.0127 394.867 125.5C394.867 163.987 365.496 195.188 329.266 195.188C311.06 195.188 294.586 187.308 282.701 174.586V232.172H263.701V127.828C263.677 127.055 263.664 126.279 263.664 125.5C263.664 124.72 263.677 123.943 263.701 123.17V55.8682L282.701 55.8672V76.4121C294.586 63.6901 311.06 55.8125 329.266 55.8125ZM553.847 55.8125C590.3 55.8125 619.852 87.0127 619.852 125.5C619.851 163.987 590.3 195.188 553.847 195.188C517.393 195.188 487.842 163.987 487.842 125.5C487.842 87.0127 517.393 55.8125 553.847 55.8125ZM422.439 55.8115L472.254 55.8125V74.8125H422.439V155.008C422.44 166.654 431.881 176.096 443.527 176.096C455.174 176.096 464.615 166.654 464.615 155.008V146.192H483.615V155.008C483.615 177.148 465.667 195.096 443.527 195.096C421.388 195.096 403.44 177.148 403.439 155.008V18.8789H422.439V55.8115ZM189.013 55.9814C219.996 55.9814 245.494 78.3746 252.807 107.915C254.203 113.555 254.943 119.463 254.943 125.538V135.097H142.932C147.119 158.715 166.535 175.979 189.013 175.979C207.057 175.979 223.016 164.966 230.872 148.34L248.047 156.541C237.354 179.171 215.099 195.095 189.013 195.095C152.104 195.095 123.082 163.44 123.082 125.538C123.082 87.6358 152.104 55.9814 189.013 55.9814ZM329.266 74.8125C305.179 74.8125 283.706 95.3955 282.701 123.442V127.556C283.706 155.603 305.178 176.188 329.266 176.188C353.938 176.188 375.867 154.592 375.867 125.5C375.867 96.4082 353.938 74.8125 329.266 74.8125ZM553.847 74.8125C528.845 74.8125 506.842 96.5209 506.842 125.5C506.842 154.479 528.846 176.188 553.847 176.188C578.848 176.188 600.851 154.479 600.852 125.5C600.852 96.5209 578.848 74.8125 553.847 74.8125ZM189.013 75.0977C166.535 75.0977 147.119 92.362 142.932 115.98H235.087C234.879 114.815 234.635 113.665 234.354 112.531C228.935 90.6365 210.398 75.0977 189.013 75.0977Z"/></svg>';
+  // the Lepto logo (version of 19 Nov 2026: taller ascender of t, deeper descenders), traced from the client file
+  const LOGO = '<svg data-logo="1" viewBox="20 20 2000 812" fill="none" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" fill="#31B1E7" d="M 20 51.4 L 20 82.7 62.8 83.3 C 106.1 83.9, 115 84.5, 129.7 88 C 160.8 95.3, 178.8 110.8, 194.4 143.5 C 197.3 149.6, 206.8 172.3, 215.5 194.1 L 231.3 233.7 224.7 250.1 C 212.5 280.4, 198.3 315.4, 192.5 329.5 C 183.9 350.7, 165.4 396, 150.4 433.2 C 139.5 460.1, 122.9 500.9, 118 513 C 113.8 523, 88.7 585, 70.2 630.8 L 59.1 658 91.9 658 L 124.7 658 128.3 649.2 C 130.3 644.4, 140.9 618.2, 152 591 C 163.1 563.8, 174.3 536.1, 177.1 529.5 C 179.8 522.9, 191 495.2, 202 468 C 221.5 420, 226.8 407, 235 387 C 237.2 381.8, 244.2 364.4, 250.7 348.4 C 257.2 332.4, 262.9 319.3, 263.5 319.1 C 264 319, 266.9 325.5, 270 333.7 C 279.6 358.7, 291.8 390.5, 300.5 413 C 305.1 424.8, 315.2 451.1, 323 471.5 C 330.8 491.9, 339.9 515.5, 343.2 524 C 350.6 543.2, 354.8 554, 364.6 579.5 C 368.8 590.5, 374.9 606.5, 378.2 615 C 381.5 623.5, 385.9 635, 388 640.5 C 390.1 646, 394.6 657.7, 398 666.5 C 401.4 675.3, 405.9 687, 408 692.5 C 410.1 698, 422 729, 434.5 761.5 C 447 794, 458.1 822.9, 459.2 825.8 L 461.1 831 493.6 831 C 514 831, 526 830.6, 526 830 C 526 829.5, 523.8 823.3, 521 816.3 C 510.8 789.8, 496.9 753.9, 490.5 737 C 474.3 694.9, 465.6 672.3, 439.5 604.5 C 424.2 564.9, 410.1 528, 408 522.5 C 405.9 517, 401.4 505.3, 398 496.5 C 394.6 487.7, 390.1 476, 388 470.5 C 385.9 465, 381.4 453.3, 378 444.5 C 374.6 435.7, 370.1 424, 368 418.5 C 365.9 413, 361.5 401.5, 358.2 393 C 350.1 372, 341.6 349.8, 326.5 310.5 C 319.5 292.4, 311.1 270.5, 307.8 262 C 304.5 253.5, 300.1 242, 298 236.5 C 292.4 221.6, 255.8 130.8, 251.6 121.3 C 242.9 101.7, 230.5 83.6, 215.5 68.5 C 187.7 40.7, 151.3 25.2, 104.5 21.1 C 97.9 20.5, 76.2 20, 56.2 20 L 20 20 20 51.4 M 1323.3 284.8 C 1323.6 531.9, 1323.7 548.9, 1325.3 555 C 1333.1 583.8, 1343.7 602.7, 1362.4 620.7 C 1378.8 636.7, 1397.7 647.2, 1420.8 653.2 C 1431.7 656.1, 1433.7 656.3, 1450.5 656.4 C 1469.8 656.5, 1477 655.5, 1492.6 650.4 C 1529.4 638.3, 1561.3 606.9, 1573.5 570.6 C 1579 554.2, 1580.1 547, 1580.7 522.8 L 1581.3 500 1550.6 500 L 1520 500 1520 515.2 C 1519.9 539.7, 1517.6 550.4, 1509.4 563.6 C 1494.5 587.6, 1466.6 599.9, 1438.8 594.6 C 1428.9 592.7, 1422.3 589.9, 1413.6 584.1 C 1401.1 575.6, 1392.6 564.5, 1387.3 549.5 L 1384.5 541.5 1384.2 405.8 L 1384 270 1464 270 L 1544 270 1544 239.5 L 1544 209 1464 209 L 1384 209 1384 115 L 1384 21 1353.5 21 L 1323 21 1323.3 284.8 M 616.6 210.1 C 561.9 213.8, 508.2 242.1, 472 286.5 C 451.9 311.1, 435.2 344, 427.5 374.3 C 422.1 395.7, 420.6 408.1, 420.6 432 C 420.5 445.9, 421 457.9, 421.8 463.5 C 433.1 539.1, 475.1 600.8, 538 633.8 C 595.9 664.1, 664.7 664.7, 723.5 635.3 C 758.8 617.6, 791.1 587.3, 811.8 552.3 C 815.1 546.9, 818.6 540.3, 819.8 537.7 L 822 532.8 810.7 527.5 C 804.6 524.6, 792.3 518.8, 783.6 514.6 C 774.9 510.4, 767.6 507, 767.4 507 C 767.3 507, 765.1 510.7, 762.7 515.3 C 755.7 528, 746.4 540.4, 736 551 C 690.7 597, 624.8 608.5, 568.6 580.3 C 552.6 572.2, 539.9 562.8, 527 549.4 C 511.4 533.2, 500 515, 491.9 493.5 C 488.6 484.6, 484.1 468.4, 484 464.8 C 484 464.3, 565.1 463.9, 664.2 463.8 L 844.5 463.5 844.3 439.8 C 844.2 414.6, 843.3 405, 839.4 385.1 C 830.1 337.8, 802.3 290.2, 766 259.5 C 722.8 223, 672.4 206.3, 616.6 210.1 M 873 520 L 873 831 903.5 831 L 934 831 934 711.4 L 934 591.8 941.8 599.1 C 975.6 630.8, 1013.3 649.3, 1057.1 655.5 C 1071 657.5, 1097.2 657.4, 1111.3 655.4 C 1180.2 645.5, 1239.2 601.5, 1271.1 536.5 C 1285.9 506.2, 1293.4 476.1, 1294.7 441 C 1296.6 387.6, 1280.5 335.7, 1248.7 293 C 1239.9 281.3, 1218.3 259.4, 1207.2 251.1 C 1144.3 203.8, 1064.6 195.7, 995.5 229.6 C 975.8 239.2, 961.6 249.1, 942.1 266.9 L 934 274.2 934 241.6 L 934 209 903.5 209 L 873 209 873 520 M 1784 210.1 C 1756.1 213.2, 1724.7 224.1, 1700.5 239 C 1680.1 251.5, 1654.3 275.1, 1640.4 294 C 1613.1 331, 1598 372.6, 1595.1 418.7 C 1589.9 501, 1628.1 579.3, 1695 623.7 C 1705.9 630.9, 1718.3 637.4, 1730.9 642.5 C 1744.6 648, 1752 650.2, 1768 653.5 C 1784.9 657.1, 1816.7 658.1, 1833.5 655.6 C 1899.2 646, 1953.9 608.6, 1988.2 550 C 2017.2 500.6, 2026.4 438.4, 2013.4 380.2 C 2005.8 346.1, 1989 312, 1966.6 285.3 C 1930.9 242.4, 1881.1 215.4, 1828.1 210 C 1816.2 208.8, 1795 208.9, 1784 210.1 M 1069 270.5 C 1068.2 270.7, 1064.1 271.4, 1060 272 C 1049.1 273.8, 1030.1 280.3, 1019.4 285.9 C 976.6 308.4, 945.4 351.9, 936.4 401.5 C 933.8 415.6, 933.8 450.3, 936.4 464.5 C 940.3 486.3, 950.8 512.1, 963.4 530.5 C 970.3 540.6, 985.3 556.7, 995 564.5 C 1014.7 580.2, 1038.8 590.8, 1063.5 594.6 C 1077.9 596.9, 1100.9 596, 1115.2 592.6 C 1178.3 577.9, 1225.9 520.7, 1232.9 451.1 C 1234.4 437.1, 1234.3 426.8, 1232.5 412 C 1224 339.4, 1172.1 282.4, 1104.5 271.5 C 1096.8 270.2, 1073.7 269.6, 1069 270.5 M 1792 270.5 C 1791.2 270.7, 1787.1 271.4, 1783 272 C 1764.7 274.9, 1742.2 284.3, 1724.6 296.3 C 1713.9 303.6, 1696.6 320.4, 1688.8 331.1 C 1666.8 361, 1656 394.5, 1656 433 C 1656 458.6, 1660 479.3, 1669.1 500.6 C 1691.4 552.6, 1735.6 587.5, 1788.9 595.1 C 1800 596.7, 1824.6 595.7, 1836.5 593.1 C 1845.9 591.2, 1862 585.5, 1870.3 581.3 C 1907.8 562.4, 1936.3 528.5, 1950 486.5 C 1955.4 469.7, 1957.1 459.4, 1957.7 439.4 C 1958.7 407.4, 1953.3 381.5, 1940.5 356.1 C 1918.7 312.8, 1880.8 282.8, 1834.5 272.5 C 1828.1 271, 1795.9 269.5, 1792 270.5 M 609.5 272.5 C 589.9 276.2, 567.9 285, 552.9 295.1 C 525.8 313.2, 504.7 339.9, 492.6 371.1 C 488.1 383, 483.5 400.4, 484.5 402 C 484.9 402.6, 538.9 403, 632.6 403 L 780 403 780 400.8 C 779.9 393.1, 772.7 371.3, 765.3 356.5 C 756.9 339.9, 749 329, 735 315 C 713 292.9, 692.9 281.6, 662 273.9 C 650.6 271.1, 621.4 270.3, 609.5 272.5"/></svg>';
+  // the previous logo, for the comparison slide
+  const LOGO_PREV = '<svg viewBox="0 0 620 233" fill="none" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" fill="#31B1E7" d="M19.0781 0C47.3512 0 64.4592 12.5279 73.3633 34.6973L83.5576 60.0811L83.6084 60.208L150.07 232.837H129.712L74.501 89.4346L31.377 195.483H11.2998L10.9902 195.376L64.4951 63.5996L55.7314 41.7783C49.7193 26.8094 39.1894 19 19.0781 19H0V0H19.0781ZM329.266 55.8125C365.496 55.8125 394.867 87.0127 394.867 125.5C394.867 163.987 365.496 195.188 329.266 195.188C311.06 195.188 294.586 187.308 282.701 174.586V232.172H263.701V127.828C263.677 127.055 263.664 126.279 263.664 125.5C263.664 124.72 263.677 123.943 263.701 123.17V55.8682L282.701 55.8672V76.4121C294.586 63.6901 311.06 55.8125 329.266 55.8125ZM553.847 55.8125C590.3 55.8125 619.852 87.0127 619.852 125.5C619.851 163.987 590.3 195.188 553.847 195.188C517.393 195.188 487.842 163.987 487.842 125.5C487.842 87.0127 517.393 55.8125 553.847 55.8125ZM422.439 55.8115L472.254 55.8125V74.8125H422.439V155.008C422.44 166.654 431.881 176.096 443.527 176.096C455.174 176.096 464.615 166.654 464.615 155.008V146.192H483.615V155.008C483.615 177.148 465.667 195.096 443.527 195.096C421.388 195.096 403.44 177.148 403.439 155.008V18.8789H422.439V55.8115ZM189.013 55.9814C219.996 55.9814 245.494 78.3746 252.807 107.915C254.203 113.555 254.943 119.463 254.943 125.538V135.097H142.932C147.119 158.715 166.535 175.979 189.013 175.979C207.057 175.979 223.016 164.966 230.872 148.34L248.047 156.541C237.354 179.171 215.099 195.095 189.013 195.095C152.104 195.095 123.082 163.44 123.082 125.538C123.082 87.6358 152.104 55.9814 189.013 55.9814ZM329.266 74.8125C305.179 74.8125 283.706 95.3955 282.701 123.442V127.556C283.706 155.603 305.178 176.188 329.266 176.188C353.938 176.188 375.867 154.592 375.867 125.5C375.867 96.4082 353.938 74.8125 329.266 74.8125ZM553.847 74.8125C528.845 74.8125 506.842 96.5209 506.842 125.5C506.842 154.479 528.846 176.188 553.847 176.188C578.848 176.188 600.851 154.479 600.852 125.5C600.852 96.5209 578.848 74.8125 553.847 74.8125ZM189.013 75.0977C166.535 75.0977 147.119 92.362 142.932 115.98H235.087C234.879 114.815 234.635 113.665 234.354 112.531C228.935 90.6365 210.398 75.0977 189.013 75.0977Z"/></svg>';
 
   window.DECK_CUSTOM = window.DECK_CUSTOM || {};
+
+  /* leading — the bigger the type, the tighter the lines (Arial): display 1.0, headings 1.05 to 1.15, subheads 1.2.
+     Figma text from 28 px up gets the line height of its size, but never more than in Figma. The element moves down
+     by half the change, so the first line stays where Figma has it. Body text (under 28 px) keeps its Figma values.
+     This runs before the deck draws the slides. */
+  const LEAD = sz => sz >= 96 ? 1 : sz >= 64 ? 1.05 : sz >= 48 ? 1.1 : sz >= 36 ? 1.15 : 1.2;
+  const lineOf = g => g.lh === 'a' ? g.sz * 1.15 : g.lh[0] === '%' ? g.sz * g.lh[1] / 100 : g.lh[1];
+  /* "Logo with the claim": the claim in two lines ("in space…" starts the second line), centred on the logo and the divider (y 540) */
+  (window.DECK || []).filter(d => d.id === '262:19362').forEach(d => d.els.forEach(e => {
+    if (e.k !== 't' || !/^Powering 6G communication in space/.test(e.s.map(g => g.t).join(''))) return;
+    e.s = [Object.assign({}, e.s[0], { t: 'Powering 6G communication\nin space and on Earth' })];
+    e.av = 'TOP'; e.y = 540 - (e.s[0].lh[0] === '%' ? e.s[0].sz * e.s[0].lh[1] / 100 : e.s[0].lh[1]);
+    e.noLead = true;
+  }));
+  /* "Typefaces": the character set at twice the Figma size (26 -> 52 px); the caption moves down below it */
+  (window.DECK || []).filter(d => d.id === '230:458').forEach(d => d.els.forEach(e => {
+    if (e.k !== 't') return;
+    const t = e.s.map(g => g.t).join('');
+    if (t.startsWith('ABCDEFGHIJ')) { e.s.forEach(g => { g.sz *= 2; }); e.w *= 2; e.h *= 2; }
+    if (t.startsWith('Headlines in Medium')) e.y = 926;
+  }));
+  (window.DECK || []).forEach(d => (d.els || []).forEach(e => {
+    if (e.k !== 't' || !e.s || !e.s.length || (e.av && e.av !== 'TOP')) return;
+    if (e.noLead) return;
+    const f = e.s[0], old = lineOf(f);
+    if (f.sz < 28 || old <= f.sz * LEAD(f.sz)) return;
+    e.y = +(e.y + (old - f.sz * LEAD(f.sz)) / 2).toFixed(2);
+    e.s.forEach(g => { if (g.sz >= 28 && lineOf(g) > g.sz * LEAD(g.sz)) g.lh = ['px', +(g.sz * LEAD(g.sz)).toFixed(2)]; });
+  }));
 
   // A live generator page in a box. It loads when the slide opens and is removed after the slide closes.
   const live = (el, src, box, opts = {}) => {
@@ -108,13 +212,16 @@
       leave() { clearTimeout(timer); timer = setTimeout(() => { if (frame) { frame.remove(); frame = null; } }, 900); },
     };
   };
+  window.DECK_LIVE = live;  // for pitch/core.js: the pitch slides use the same live scenes
   // ready scenes exported by the generator (previews/scenes): self-contained HTML with the designer's presets
   const scene = o => 'scenes/' + o.scene + '.html';
 
   window.DECK_CUSTOM.kv = (el, d) => {
     const o = d.data || {};
     el.classList.add('kv');
-    let html = `<div class="kv-logo rv" style="--d:.3s">${LOGO}</div>` + (o.tag ? `<p class="kv-tag rv" style="--d:.6s;font-size:${o.size || 44}px">${o.tag}</p>` : '');
+    // the main heading (H1) in Lepto blue, in the place of the main slide headings (x 120, y 204)
+    // headScrim: a soft dark corner behind the heading, where the scene fills the whole frame with glyphs
+    let html = (o.headScrim ? '<div class="kv-scrim"></div>' : '') + `<h1 class="kv-h1 rv" style="--d:.3s">${o.h1 || 'Key visuals'}</h1>` + (o.tag ? `<p class="kv-tag rv" style="--d:.6s;font-size:${o.size || 44}px">${o.tag}</p>` : '');
     if (o.label) html += `<p class="kv-label rv" style="--d:.4s">${o.label[0]}<span>${o.label[1]}</span></p>`;
     if (o.head) html += `<p class="kv-head rv" style="--d:.45s">${o.head}</p>`;
     if (o.note) html += `<p class="kv-note rv${o.lead ? ' lead' : ''}" style="--d:.5s${o.notePos ? `;left:${o.notePos[0]}px;right:auto;top:${o.notePos[1]}px;width:${o.notePos[2]}px` : ''}">${o.note}</p>`;
@@ -136,17 +243,146 @@
   };
 
   // Sort the converted pictures of the construction area by shape, then give each group its turn.
+  /* Logo guides, shared by "Drawn, not typed" (build) and "Previous and new" (compare).
+     Units: the logo drawn 2000 wide. Measured from the logo files; the letter widths, the bowls and the stroke did not change. */
+  const GEO = {
+    now:  { top: 0, asc: 1,  x: 189, base: 636, desc: 810, h: 812, svg: () => LOGO },
+    // the previous logo sits 7 units lower, so that both baselines match (the bowls then match too)
+    prev: { top: 7, asc: 68, x: 187, base: 636, desc: 758, h: 752, dy: 7, svg: () => LOGO_PREV },
+  };
+  const BOWLS = [400, 852, 1575], BOWL_W = 424, STROKE = 61, P_STEM = 853, T_STEM = 1304;
+  const G0 = { x: 410, y: 390, k: 0.55 };  // the logo 1100 px wide, as on the Figma slide
+  const gy = v => G0.y + v * G0.k, gx = v => G0.x + v * G0.k;
+  const pct = g => ({ asc: Math.round((g.x - g.asc) / (g.base - g.x) * 100), desc: Math.round((g.desc - g.base) / (g.base - g.x) * 100) });
+  // the geometry of one version as CSS boxes (slide pixels)
+  const parts = g => {
+    const bowlH = (g.base - g.x) * G0.k, bw = BOWL_W * G0.k, sw = STROKE * G0.k;
+    return {
+      lines: { top: gy(g.top), asc: gy(g.asc), x: gy(g.x), base: gy(g.base), desc: gy(g.desc) },
+      ovals: BOWLS.flatMap(b => [[gx(b), gy(g.x), bw, bowlH], [gx(b) + sw, gy(g.x) + sw, bw - 2 * sw, bowlH - 2 * sw]]),
+      stems: [[gx(P_STEM), gy(g.x), gy(g.desc) - gy(g.x)], [gx(P_STEM + STROKE), gy(g.x), gy(g.desc) - gy(g.x)],
+              [gx(T_STEM), gy(g.asc), gy(g.base) - gy(g.asc)], [gx(T_STEM + STROKE), gy(g.asc), gy(g.base) - gy(g.asc)]],
+    };
+  };
+  const box = (x, y, w, h) => `left:${x.toFixed(1)}px;top:${y.toFixed(1)}px;width:${w.toFixed(1)}px;height:${h.toFixed(1)}px`;
+
+  /* build — "Drawn, not typed": the guide lines draw in, then the ovals and stems, then the logo (the new logo). */
   window.DECK_CUSTOM.build = (el) => {
     el.classList.add('bld');
-    const box = n => ({ x: parseFloat(n.style.left), y: parseFloat(n.style.top), w: parseFloat(n.style.width), h: parseFloat(n.style.height) });
-    const pics = [...el.querySelectorAll('img.el')].map(n => ({ n, b: box(n) })).filter(p => p.b.y > 360 && p.b.y < 820);
-    const set = (p, cls, d) => { p.n.classList.add(cls); p.n.style.setProperty('--d', d.toFixed(2) + 's'); };
-    pics.filter(p => p.b.w > 1500 && p.b.h < 8).sort((a, b) => a.b.y - b.b.y).forEach((p, i) => set(p, 'b-line', .15 + i * .1));
-    pics.filter(p => p.b.w < 8 && p.b.h > 200).forEach((p, i) => set(p, 'b-stem', 1.2 + i * .08));
-    pics.filter(p => p.b.w > 150 && p.b.w < 300 && p.b.h > 150).sort((a, b) => a.b.x - b.b.x).forEach((p, i) => set(p, 'b-oval', .75 + i * .08));
-    pics.filter(p => p.b.w > 1000 && p.b.h > 300).forEach(p => set(p, 'b-logo', 1.75));
+    const g = GEO.now, P = parts(g), L = P.lines;
+    const guides = (labels, ovals, stems, stroke) => {
+      let h = '';
+      labels.forEach(([t, y, side], i) => {
+        h += `<div class="el lg-line b-line" style="top:${y.toFixed(1)}px;--d:${(.15 + i * .1).toFixed(2)}s"></div>`
+           + `<p class="lg-lab rv${side ? ' ' + side : ''}" style="top:${(y - 23).toFixed(1)}px;--d:${(.15 + i * .1).toFixed(2)}s">${t}</p>`;
+      });
+      ovals.forEach((o, i) => { h += `<div class="el lg-oval b-oval" style="${box(...o)};--d:${(.75 + Math.floor(i / 2) * .08).toFixed(2)}s"></div>`; });
+      stems.forEach((t, i) => { h += `<div class="el lg-stem b-stem" style="${box(t[0] - 0.75, t[1], 1.5, t[2])};--d:${(1.2 + i * .08).toFixed(2)}s"></div>`; });
+      return h + `<p class="lg-stroke rv" style="left:${(stroke[0] - 4).toFixed(1)}px;top:${(stroke[1] - 36).toFixed(1)}px;--d:1.5s">${stroke[2]}</p>`;
+    };
+    // λ logo
+    const A = guides([['λ top · Ascender', L.top], ['x-height', L.x], ['Baseline', L.base], ['Descender', L.desc]], P.ovals, P.stems, [gx(T_STEM), L.asc, 'stroke 19']);
+    el.insertAdjacentHTML('beforeend', `<div class="lg-set lg-a">${A}</div>`
+      + `<div class="el lg-logo b-logo" style="${box(G0.x, G0.y, 2000 * G0.k, g.h * G0.k)};--d:1.75s">${g.svg()}</div>`);
+    setTimeout(inlineLogos, 0);  // after all slides are built
     return null;
   };
+
+  /* compare — "Previous and new": the same guides for both versions of the logo, with a switch:
+     Previous · New · Overlay (keys 1, 2, 3). The guide lines move between the two sets of metrics.
+     On entry the slide shows the previous logo, then changes to the new one. */
+  window.DECK_CUSTOM.compare = (el) => {
+    el.classList.add('cmp');
+    const A = GEO.prev, B = GEO.now, pa = pct(A), pb = pct(B);
+    const lines = [['top', 'λ top', 'l'], ['asc', 'Ascender', 'r'], ['x', 'x-height', 'l'], ['base', 'Baseline', 'l'], ['desc', 'Descender', 'r']];
+    let h = `<img class="still-img" src="media/s/263-19391-0.webp" alt=""><p class="sec-num rv"><b>01</b>Logo</p><div class="sec-line" style="top:160px"></div><div class="sec-line" style="top:960px"></div>`
+      + `<div class="sec-logo rv">${LOGO}</div>`
+      + `<p class="sec-head rv" style="--d:.1s">Previous and new</p>`
+      + `<p class="cmp-lead rv" style="--d:.2s">The letter widths, the x-height and the stroke stay the same. The&nbsp;t&nbsp;now rises to the top of&nbsp;λ, and the descenders of λ and p go deeper.</p>`
+      + '<p class="sec-foot">Lepto · Visual identity</p>';
+    // ghost lines: the previous ascender and descender, shown in the overlay
+    ['asc', 'desc'].forEach(k => { h += `<div class="cmp-ghost" style="top:${gy(A[k]).toFixed(1)}px"></div>`; });
+    lines.forEach(([k, t, side]) => {
+      const val = k === 'asc' || k === 'desc' ? `<span class="cmp-val" data-k="${k}"></span>` : '';
+      h += `<div class="lg-line cmp-l" data-k="${k}"></div><p class="lg-lab cmp-lab ${side}" data-k="${k}">${t}${val}</p>`;
+    });
+    const logo = (g, cls) => `<div class="lg-logo cmp-logo ${cls}" style="${box(G0.x, G0.y + (g.dy || 0) * G0.k, 2000 * G0.k, g.h * G0.k)}">${g.svg()}</div>`;
+    h += logo(A, 'is-prev') + logo(B, 'is-now') + logo(B, 'is-outline');
+    h += `<div class="cmp-switch" data-interactive role="radiogroup" aria-label="Logo version">`
+      + [['prev', 'Previous'], ['now', 'New'], ['over', 'Overlay']].map(([m, t], i) => `<button type="button" role="radio" data-m="${m}"><b>${i + 1}</b>${t}</button>`).join('')
+      + `</div>`;
+    el.insertAdjacentHTML('beforeend', h);
+    // the overlay draws the new logo as an outline
+    el.querySelector('.is-outline path').setAttribute('fill', 'none');
+    el.querySelector('.is-outline path').setAttribute('stroke', '#fff');
+    el.querySelector('.is-outline path').setAttribute('stroke-width', '3.6');  // 2 px on the slide (1 unit = .55 px)
+    const val = { asc: [pa.asc, pb.asc], desc: [pa.desc, pb.desc] };
+    let mode = '', timer = 0;
+    const set = m => {
+      mode = m; el.dataset.mode = m;
+      const g = m === 'prev' ? A : B;
+      lines.forEach(([k]) => {
+        const y = gy(g[k]);
+        el.querySelector(`.cmp-l[data-k="${k}"]`).style.top = y.toFixed(1) + 'px';
+        el.querySelector(`.cmp-lab[data-k="${k}"]`).style.top = (y - 23).toFixed(1) + 'px';
+      });
+      el.querySelectorAll('.cmp-val').forEach(n => { const [a, b] = val[n.dataset.k]; n.textContent = m === 'prev' ? `${a} % of x-height` : m === 'now' ? `${b} % of x-height` : `${a} → ${b} % of x-height`; });
+      el.querySelectorAll('.cmp-switch button').forEach(b => b.setAttribute('aria-checked', b.dataset.m === m));
+    };
+    el.querySelectorAll('.cmp-switch button').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); clearTimeout(timer); set(b.dataset.m); b.blur(); }));
+    set('prev');
+    return {
+      enter() { clearTimeout(timer); el.classList.add('no-anim'); set('prev'); void el.offsetWidth; el.classList.remove('no-anim'); timer = setTimeout(() => set('now'), 1600); },
+      leave() { clearTimeout(timer); },
+      key(e) { const m = { 1: 'prev', 2: 'now', 3: 'over' }[e.key]; if (!m) return false; clearTimeout(timer); set(m); return true; },
+    };
+  };
+
+  /* logo colours — the λ logo is Lepto blue (#31B1E7) on dark and on white grounds, and white on dark blue (#0F7BB5). Figma slides show the logo as <img>: draw it as inline SVG in the colour of its ground. */
+  const PHOTO_FILL = { 'lepto.svg': '#31B1E7', 'lepto-f2.svg': '#31B1E7', 'lepto-blue.svg': '#31B1E7' };
+  function inlineLogos() {
+    document.querySelectorAll('.slide img').forEach(img => {
+      const m = (img.getAttribute('src') || img.dataset.src || '').match(/media\/logo\/(lepto(?:-f2|-blue)?\.svg)$/);
+      if (!m) return;
+      const sid = (img.closest('.slide') || {}).dataset?.id;
+      // "Logo on white, blue and navy": the top right panel is dark blue
+      const onBlue = sid === '263:19473' && parseFloat(img.style.top) < 540 && parseFloat(img.style.left) > 960;
+      const d = document.createElement('div');
+      d.className = img.className; d.setAttribute('style', img.getAttribute('style') || ''); d.classList.add('logo-host');
+      d.innerHTML = LOGO.replace('fill="#31B1E7"', `fill="${onBlue ? '#fff' : PHOTO_FILL[m[1]]}"`);
+      img.replaceWith(d);
+    });
+  }
+
+  /* typefaces — the brand font is Arial. "Typefaces" shows Arial in the left column (two weights: Regular, Bold)
+     and hides the second column. "Type scale" names Arial. The CSS above sets all type on the slides in Arial. */
+  const texts = root => { const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); const a = []; while (w.nextNode()) a.push(w.currentNode); return a; };
+  const leftOf = n => { const e = n.parentElement.closest('.el'); return e ? parseFloat(e.style.left) : 0; };
+  const TYPEFACES = { 'Kumbh Sans': 'Arial', 'Light': 'Regular', 'Regular': 'Bold', 'Medium': '', 'Headlines in Medium, display and big numbers': 'Brand font: headlines, text and data' };
+  const SCALE = t => t.replace(/Kumbh Sans Medium|Inter Medium|Inter Regular/g, 'Arial Regular');
+  function applyFont() {
+    document.querySelectorAll('.slide[data-id="230:458"], .slide[data-id="230:484"]').forEach(s => {
+      if (s.dataset.font) return;
+      s.dataset.font = 'arial';
+      const tf = s.dataset.id === '230:458';
+      if (!tf) { texts(s).forEach(n => { n.nodeValue = SCALE(n.nodeValue); }); return; }
+      s.querySelectorAll('.el').forEach(e => { const x = parseFloat(e.style.left), y = parseFloat(e.style.top); if (x > 900 && y > 200 && y < 900) e.style.display = 'none'; });
+      texts(s).forEach(n => {
+        if (leftOf(n) > 900 || !(n.nodeValue in TYPEFACES)) return;
+        if (n.nodeValue === 'Regular') n.parentElement.closest('.el').classList.add('f-bold');
+        n.nodeValue = TYPEFACES[n.nodeValue];
+      });
+      // "Bold" follows "Regular" with the same gap as the Figma labels
+      const row = [...s.querySelectorAll('.el.t')].filter(e => parseFloat(e.style.top) > 650 && parseFloat(e.style.top) < 680 && parseFloat(e.style.left) < 900)
+        .sort((a, b) => parseFloat(a.style.left) - parseFloat(b.style.left));
+      if (row.length === 3) {
+        const [a, b] = row, r = document.createRange(); r.selectNodeContents(a);
+        const k = a.getBoundingClientRect().width / a.offsetWidth || 1;  // the stage is scaled; the text width in slide pixels
+        b.style.left = (parseFloat(a.style.left) + r.getBoundingClientRect().width / k + 30).toFixed(1) + 'px';
+      }
+    });
+  }
+  window.DECK_CUSTOM.typefaces = () => { setTimeout(applyFont, 0); return null; };  // after all slides are built
 
   /* fill — "Space horizon gradient": the gradient grows from black (same centre and stops as Figma, the ellipse
      stretched horizontally, scaled from 0 to 1). The code draws it at all times. The three colour dots,
@@ -221,17 +457,17 @@
       + '<div class="s-v" style="left:144px"></div><div class="s-v" style="left:1177px"></div>'
       + '<div class="s-h" style="top:797px"></div><div class="s-h" style="top:1230px"></div><div class="s-h" style="top:1338px"></div>'
       + '<svg style="position:absolute;left:1146px;top:1198px" width="62" height="62" viewBox="0 0 62 62"><path d="M31 0C31 17 45 31 62 31C45 31 31 45 31 62C31 45 17 31 0 31C17 31 31 17 31 0Z" fill="none" stroke="rgba(255,255,255,.5)"/></svg>'
-      + t(145, 341, 640, 'font:400 62.46px/1.1 \'Kumbh Sans\',sans-serif;letter-spacing:-.03em', 'Need a custom THz\ncomponent?')
-      + t(145, 605, 438, 'font:400 22.82px/1.4 Inter,sans-serif;color:rgba(255,255,255,.75)', 'Band-pass filters, polarizers and diffraction gratings, built to your specs.')
+      + t(145, 341, 640, 'font:400 62.46px/1.1 Arial,sans-serif;letter-spacing:-.03em', 'Need a custom THz\ncomponent?')
+      + t(145, 605, 438, 'font:400 22.82px/1.4 Arial,sans-serif;color:rgba(255,255,255,.75)', 'Band-pass filters, polarizers and diffraction gratings, built to your specs.')
       + '<div class="s-btn">Get a quote</div>'
       + `<div style="position:absolute;left:144px;top:883px;width:145px">${LOGO}</div>`
-      + t(145, 989, 456, 'font:400 21.62px/1.4 Inter,sans-serif;color:rgba(255,255,255,.75)', 'Advanced terahertz devices for telecom, space, imaging, sensing, and next-generation communication systems.')
+      + t(145, 989, 456, 'font:400 21.62px/1.4 Arial,sans-serif;color:rgba(255,255,255,.75)', 'Advanced terahertz devices for telecom, space, imaging, sensing, and next-generation communication systems.')
       + col(720, 'COMPANY', ['About', 'News', 'Career', 'Contact'])
       + col(949, 'TECHNOLOGY', ['Products', 'Technology', 'Applications'])
       + col(1213, 'CONTACT', ['info@lepto.ch', 'Überlandstrasse 129', 'CH-8600 Dübendorf, Zurich', 'LinkedIn'])
-      + t(144, 1268, 0, 'font:400 18px/1.4 Inter,sans-serif;color:rgba(255,255,255,.6);white-space:pre', 'Empa spin-off   ·   Supported by ESA BIC Switzerland   ·   Member of Space Innovation   ·   Member of esa-star')
-      + t(144, 1378, 0, 'font:400 16.8px/1.4 Inter,sans-serif;color:rgba(255,255,255,.5)', '© 2026 Lepto GmbH. All rights reserved.')
-      + t(1213, 1378, 0, 'font:400 16.8px/1.4 Inter,sans-serif;color:rgba(255,255,255,.5);white-space:pre', 'Privacy policy      Cookies policy      Imprint');
+      + t(144, 1268, 0, 'font:400 18px/1.4 Arial,sans-serif;color:rgba(255,255,255,.6);white-space:pre', 'Empa spin-off   ·   Supported by ESA BIC Switzerland   ·   Member of Space Innovation   ·   Member of esa-star')
+      + t(144, 1378, 0, 'font:400 16.8px/1.4 Arial,sans-serif;color:rgba(255,255,255,.5)', '© 2026 Lepto AG. All rights reserved.')
+      + t(1213, 1378, 0, 'font:400 16.8px/1.4 Arial,sans-serif;color:rgba(255,255,255,.5);white-space:pre', 'Privacy policy      Cookies policy      Imprint');
     el.appendChild(w);
     const band = w.querySelector('.s-band');
     // the antenna scene on black (scenes/ground-antenna-dark.html) is screened over the band's horizon gradient;
@@ -253,34 +489,90 @@
     return null;
   };
 
-  /* pitch — a pitch deck slide on its white frame (as in Figma, Section 57). With a scene, the slide is rebuilt:
-     the live scene below, the Figma text layer (dark ground removed) screened on top. */
-  window.DECK_CUSTOM.pitch = (el, d) => {
-    const o = d.data || {};
-    el.classList.add('static');
-    // the logo without cutouts, in place of the Figma logo with cut e and o (top right of every pitch slide)
-    const lg = o.logo || {}, logo = () => `${lg.cover ? `<div class="pitch-cover" style="left:1537px;top:151px;width:110px;height:51px;background:${lg.cover}"></div>` : ''}<div class="pitch-logo" style="left:1544.7px;top:158.7px">${LOGO.replace('fill="#fff"', `fill="${lg.color || '#fff'}"`)}</div>`;
-    // extra logos in place of the word "Lepto" in the slide (e.g. the Lepto column of the competition table)
-    const marks = () => (o.marks || []).map(m => `<div class="pitch-cover" style="left:${m.cover[0]}px;top:${m.cover[1]}px;width:${m.cover[2]}px;height:${m.cover[3]}px;background:${m.cover[4]}"></div><div class="pitch-logo" style="left:${m.x}px;top:${m.y}px;width:${m.w}px">${LOGO.replace('fill="#fff"', `fill="${m.color || '#fff'}"`)}</div>`).join('');
-    if (!o.scene) { el.insertAdjacentHTML('beforeend', `<img class="still-img" src="${o.frame}" alt="">` + logo() + marks()); return null; }
-    const [x, y, w, h] = o.box;
-    const box = document.createElement('div'); box.className = 'pitch-box';
-    Object.assign(box.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' });
-    if (o.ground) { box.style.background = o.ground; box.classList.add('screened'); }  // the scene on black is screened over this ground
-    el.appendChild(box);
-    const fx = live(el, 'scenes/' + o.scene + '.html', o.sceneBox || [0, 0, w, h], { parent: box, title: d.title });
-    box.insertAdjacentHTML('beforeend', `<img class="pitch-text" src="${o.text}" alt="">`);
-    // labels in code, each centred on its icon
-    (o.labels || []).forEach(l => box.insertAdjacentHTML('beforeend', `<p class="pitch-label" style="left:${l.x}px"><b>${l.t}</b><span>${l.s}</span></p>`));
-    el.insertAdjacentHTML('beforeend', logo());
-    return fx;
+  /* palette — "Brand colors": the brand colors as a sphere of light that rises from the bottom edge, as on the horizon
+     slides. White is the core; each ring is one color, and its area follows the share of a typical page.
+     Black is the ground (the other half of the page). Lepto blue is the main color: the readout on its band names it.
+     Point at a ring: the readout moves onto that band (name, hex, share) and the other rings darken. Click a ring to copy its hex code. */
+  const PAL = [['Deep space', '#020833', 20, '#fff'], ['Dark blue', '#0F7BB5', 8, '#fff'], ['Lepto blue', '#31B1E7', 12, '#020833'],
+    ['Pale blue', '#86D2FB', 5, '#020833'], ['Ice', '#E6F6FF', 3, '#020833'], ['White', '#FFFFFF', 2, '#020833']];
+  const PAL_MAIN = 2;  // Lepto blue
+  window.DECK_CUSTOM.palette = (el) => {
+    el.classList.add('pal');
+    const R = 720, total = PAL.reduce((t, c) => t + c[2], 0);
+    let left = total, h = '<p class="sec-num rv"><b>02</b>Color</p><div class="sec-line" style="top:160px"></div>'
+      + `<div class="sec-logo rv">${LOGO}</div><p class="sec-head rv" style="--d:.1s">Brand colors</p>`
+      + '<p class="pal-read" style="--d:1.6s"><em></em><b style="font-weight:400"></b><span></span></p>';
+    const radii = PAL.map(([, , p]) => { const r = R * Math.sqrt(left / total); left -= p; return r; });
+    PAL.forEach(([, c, p, ink], i) => {
+      const r = radii[i], rIn = radii[i + 1] || 0, cx = i === PAL.length - 1 ? 960 : 960 - (r + rIn) / 2;
+      h += `<div class="pal-ring" data-i="${i}" data-interactive style="width:${(2 * r).toFixed(1)}px;height:${(2 * r).toFixed(1)}px;background:${c};--d:${(.3 + i * .12).toFixed(2)}s"></div>`
+        + `<p class="pal-tag rv" data-i="${i}" style="left:${cx.toFixed(1)}px;transform:translateX(-50%);color:${ink};--d:${(1.2 + i * .08).toFixed(2)}s">${p} %<span>${c}</span></p>`;
+    });
+    h += '<p class="pal-tag rv" style="left:120px;text-align:left;color:#fff;--d:1.1s">50 %<span>#000000</span></p>';
+    el.insertAdjacentHTML('beforeend', h);
+    const read = el.querySelector('.pal-read');
+    // the readout moves to the middle of the band of its color (the core: a little above the bottom edge)
+    const show = (i, note) => {
+      const up = picked === null ? 1 : 1.06, down = picked === null ? 1 : .94;  // the ring scales (see the CSS)
+      const [name, c, p, ink] = PAL[i], mid = i === PAL.length - 1 ? radii[i] * up * .55 : (radii[i] * up + radii[i + 1] * down) / 2;
+      read.querySelector('em').textContent = i === PAL_MAIN ? 'Main color' : '';
+      read.querySelector('b').textContent = name;
+      read.querySelector('span').textContent = note || `${c}  ·  ${p} %`;
+      read.style.top = (1080 - mid).toFixed(1) + 'px'; read.style.color = ink;
+    };
+    let picked = null, ready = 0;
+    const pick = i => {
+      picked = i;
+      el.classList.toggle('pick', i !== null);
+      el.querySelectorAll('.pal-ring, .pal-tag[data-i]').forEach(n => n.classList.toggle('on', i !== null && +n.dataset.i === i));
+      show(i === null ? PAL_MAIN : i);
+    };
+    el.querySelectorAll('.pal-ring').forEach(n => {
+      n.addEventListener('mouseenter', () => pick(+n.dataset.i));
+      n.addEventListener('mouseleave', () => pick(null));
+      n.addEventListener('click', e => {
+        e.stopPropagation();
+        const i = +n.dataset.i;
+        try { navigator.clipboard.writeText(PAL[i][1]).then(() => show(i, `${PAL[i][1]} copied`)).catch(() => {}); } catch (err) {}
+      });
+    });
+    show(PAL_MAIN);
+    return {
+      enter() { pick(null); clearTimeout(ready); ready = setTimeout(() => el.classList.add('ready'), 2400); },  // after the rings grow in
+      leave() { clearTimeout(ready); el.classList.remove('ready'); pick(null); },
+    };
+  };
+
+  /* logocolors — "Logo colors": the logo is Lepto blue on white and on black */
+  window.DECK_CUSTOM.logocolors = (el) => {
+    const half = (x, bg, c, ink, name, d) => `<div class="lc-half" style="left:${x}px;background:${bg}"></div>`
+      + `<div class="lc-logo rv" style="left:${x + 200}px;--d:${d}s">${LOGO.replace('fill="#31B1E7"', `fill="${c}"`)}</div>`
+      + `<p class="lc-tag rv" style="left:${x + 120}px;color:${ink};--d:${d + .3}s">${name}<span>${c}</span></p>`;
+    el.insertAdjacentHTML('beforeend', half(0, '#FFFFFF', '#31B1E7', '#020833', 'Lepto blue', .2) + half(960, '#000000', '#31B1E7', '#fff', 'Lepto blue', .35));
+    return null;
   };
 
   /* still — a still picture with captions; nothing moves */
+  /* still — a still picture with captions. Options: "srcHelv", the picture with the type in Helvetica (the deck shows it, close to Arial);
+     "size" [w, h] of the picture and "locks", the logo with the claim drawn live on the picture (picture pixels):
+     { x, y, w (logo width), c (logo colour), cc (claim colour), dc (divider colour) }. The claim is live text, so it follows the font switch. */
+  const lockup = l => {
+    const w = l.w;
+    return `<div class="lk-logo" data-anchor="fit" style="left:${l.x}px;top:${l.y}px;width:${w}px">${LOGO.replace('fill="#31B1E7"', `fill="${l.c || '#31B1E7'}"`)}</div>`
+      + `<div class="lk-div" style="left:${(l.x + 1.165 * w).toFixed(1)}px;top:${(l.y + .04 * w).toFixed(1)}px;height:${(.29 * w).toFixed(1)}px;background:${l.dc || 'rgba(255,255,255,.2)'}"></div>`
+      + `<p class="lk-claim" style="left:${(l.x + 1.333 * w).toFixed(1)}px;top:${(l.y + .03 * w).toFixed(1)}px;font-size:${(.064 * w).toFixed(2)}px;line-height:${(.096 * w).toFixed(2)}px;color:${l.cc || '#fff'}">Powering<br>6G communication<br>in space and on Earth</p>`;
+  };
   window.DECK_CUSTOM.still = (el, d) => {
     const o = d.data || {};
     el.classList.add('static');
-    el.insertAdjacentHTML('beforeend', `<img class="still-img${o.contain ? ' contain' : ''}" src="${o.src}" alt="">` + (o.caps || []).map(c => `<p class="still-cap${c.center ? ' center' : ''}" style="left:${c.x}px;top:${c.y}px">${c.t}<span>${c.s || ''}</span></p>`).join(''));
+    if (o.fabric) el.classList.add('fabric');  // a print on fabric: a little softer
+    let h = `<img class="still-img${o.contain ? ' contain' : ''}" src="${o.srcHelv || o.src}" alt="">`;
+    if (o.size && o.locks) {
+      const [W, H] = o.size, k = o.contain ? Math.min(1920 / W, 1080 / H) : Math.max(1920 / W, 1080 / H);
+      h += `<div class="mock" style="left:${((1920 - W * k) / 2).toFixed(1)}px;top:${((1080 - H * k) / 2).toFixed(1)}px;width:${W}px;height:${H}px;transform:scale(${k.toFixed(5)})">${o.locks.map(lockup).join('')}</div>`;
+    }
+    h += (o.caps || []).map(c => `<p class="still-cap${c.center ? ' center' : ''}" style="left:${c.x}px;top:${c.y}px">${c.t}<span>${c.s || ''}</span></p>`).join('');
+    el.insertAdjacentHTML('beforeend', h);
     return null;
   };
 })();

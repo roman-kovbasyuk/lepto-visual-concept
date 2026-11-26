@@ -127,7 +127,8 @@ def convert(d):
             els.append(dict(e))
             continue
         if i in photos:  # a supplied photo instead of the Figma raster
-            o = {'k': 'i', 'x': e['x'], 'y': e['y'], 'w': e['w'], 'h': e['h'], 'src': photos[i]}
+            v = photos[i]  # a file name, or {"src", and optional "x", "y", "w", "h"} to change the box too
+            o = {'k': 'i', 'x': e['x'], 'y': e['y'], 'w': e['w'], 'h': e['h'], **(v if isinstance(v, dict) else {'src': v})}
             if e.get('bg'):
                 o['bg'] = 1
             els.append(o)

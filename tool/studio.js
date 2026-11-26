@@ -21,7 +21,8 @@
     width:p.size[0],height:p.size[1],structure:50,seed:305476
   }]));
   Object.assign(params.fieldSettings.aperture,{ribbonWidth:8,phaseShift:0,animatePhase:false});
-  const fieldLimits={width:[240,1920],height:[160,1080],structure:[0,100],ribbonWidth:[1,24],phaseShift:[-180,180],seed:[0,4294967295]};
+  Object.assign(params.fieldSettings.starfield,{starSpacing:38,randomness:85,variation:70});
+  const fieldLimits={width:[240,1920],height:[160,1080],structure:[0,100],ribbonWidth:[1,24],phaseShift:[-180,180],seed:[0,4294967295],starSpacing:[8,160],randomness:[0,100],variation:[0,100]};
   params.palette=leptoPalette.slice();
   params.backgrounds={top:'#010101',middle:'#012143',bottom:'#457ba1'};
   Object.assign(params,{backgroundMode:'gradient',solidBackground:'#010101',trafficDirection:'right'});
@@ -121,6 +122,7 @@
     if(typeof saved.playing==='boolean') playing=saved.playing;
   }catch{}
   let entrySettings,hasDesignDefault=false;
+  let exportRevision=0;
   function designId(shape,variant){
     return shape==='field'?'field.'+variant:shape;
   }
@@ -128,7 +130,14 @@
     return designId(params.shape==='satellite'&&params.reverse?'satellite-reversed':params.shape,params.variant);
   }
   function readDefault(key){
-    return JSON.parse(localStorage.getItem('lepto.design-default.v1.'+key));
+    const saved=JSON.parse(localStorage.getItem('lepto.design-default.v1.'+key));
+    if(!saved&&key.startsWith('field.')&&isSignalIconScene(key.slice(6))){
+      return {scale:100,x:0,y:0,colorMode:'solid',first:'#86d2fb',spacing:12,glyph:13,
+        kinetic:'slide',speed:1,italic:false};
+    }
+    // the news strip and the star field start centred at 100 %, not at the view of the scene before
+    if(!saved&&(key==='field.newsstrip'||key==='field.starfield'))return {scale:100,x:0,y:0,speed:1};
+    return saved;
   }
   function designSnapshot(source=params){
     const {shape,reverse,variant,fieldSettings,...settings}=source;
@@ -190,6 +199,7 @@
     if(params.shape==='text-3d'&&query.get('rotate')==='1')params.autoRotate=true;
     if(query.has('text')&&['text','text-3d'].includes(params.shape))params[textKey()]=query.get('text').slice(0,12);
     if(controlsReady){
+      resetExportResults();
       artwork.setPhase(params.fieldSettings.aperture.phaseShift);
       syncPresetControls();
       id('defaultStatus').textContent='';
@@ -206,7 +216,7 @@
     phase(value){fieldInputs.phaseShift.value=value;fieldInputs.phaseShift.parentElement.querySelector('output').value=value+'°';},
     turn:showTurnAngle,payload(value){id('txByte').textContent=value;},register(value){id('rxByte').textContent=value;}
   });
-  const {build,advance,draw,filmGrid,renderFilm,isTraffic,isPhotoShape,supportsSignalSymbols,transparentSvg,updateAtlas,updateVolumeInks,compositionPalette}=artwork;
+  const {build,advance,draw,filmGrid,renderFilm,isTraffic,isPhotoShape,supportsSignalSymbols,transparentSvg,contentBox,updateAtlas,updateVolumeInks,compositionPalette}=artwork;
   let lastTime=null,frame=0,exporting=false,videoUrl='';
   function save(){
     const session=hasDesignDefault?entrySettings:params;
@@ -254,7 +264,7 @@
     range.oninput=()=>{
       params[key]=range.valueAsNumber;value.value=params[key]+unit;
       if(group==='filmRanges')renderFilm();
-      else if(['spacing','depth','tail','angle','symbolCount'].includes(key)||(key==='glyph'&&params.signalSymbols&&supportsSignalSymbols())) build();else draw();
+      else if(['spacing','depth','tail','angle','symbolCount'].includes(key)||(key==='glyph'&&params.signalSymbols&&supportsSignalSymbols())||(key==='glyph'&&params.shape==='field'&&params.variant==='newsstrip')) build();else draw();
       if(key==='speed')playback();
     };range.onchange=save;
   }
@@ -383,6 +393,7 @@
       else link.removeAttribute('aria-current');
     }
     id('designTitle').textContent=id('library').querySelector('[aria-current="page"]').textContent;
+    id('exportSceneName').textContent=id('designTitle').textContent;
     syncZoom();
     id('waveControls').hidden=params.shape!=='wave'&&!field;
     id('fieldControls').hidden=!field;
@@ -400,17 +411,20 @@
   id('pattern').oninput=e=>{params.pattern=e.target.value;build();save();};
   id('alphabet').value=params.waveAlphabet;
   id('alphabet').oninput=e=>{params.waveAlphabet=e.target.value;build();save();};
-  const fieldInputs={width:id('fieldWidth'),height:id('fieldHeight'),structure:id('fieldStructure'),ribbonWidth:id('ribbonWidth'),phaseShift:id('phaseShift'),seed:id('fieldSeed')};
+  const fieldInputs={width:id('fieldWidth'),height:id('fieldHeight'),structure:id('fieldStructure'),ribbonWidth:id('ribbonWidth'),phaseShift:id('phaseShift'),seed:id('fieldSeed'),
+    starSpacing:id('starSpacing'),randomness:id('starRandomness'),variation:id('starVariation')};
   function syncFieldControls(){
     const settings=params.fieldSettings[params.variant];
     const ribbon=params.variant==='aperture';
-    id('fieldStructure').parentElement.hidden=ribbon;
-    if(!ribbon)id('structureLabel').textContent=fieldPatterns.find(p=>p.id===params.variant).control;
+    const star=params.variant==='starfield';
+    id('fieldStructure').parentElement.hidden=ribbon||star;
+    for(const k of ['starSpacing','starRandomness','starVariation'])id(k).parentElement.hidden=!star;
+    if(!ribbon&&!star)id('structureLabel').textContent=fieldPatterns.find(p=>p.id===params.variant).control;
     id('ribbonWidth').parentElement.hidden=!ribbon;
     id('phaseShift').parentElement.hidden=!ribbon;
     id('animatePhase').parentElement.hidden=!ribbon;
     id('animatePhase').checked=ribbon&&settings.animatePhase;
-    const units={width:' px',height:' px',structure:'%',ribbonWidth:' chars',phaseShift:'°'};
+    const units={width:' px',height:' px',structure:'%',ribbonWidth:' chars',phaseShift:'°',starSpacing:' px',randomness:'%',variation:'%'};
     for(const [key,input] of Object.entries(fieldInputs)){
       if(!(key in settings))continue;
       input.value=settings[key];
@@ -546,7 +560,21 @@
     toggle.setAttribute('aria-label',toggle.title);toggle.setAttribute('aria-expanded',String(!panel.hidden));
   };
   const exportDialog=id('exportDialog');
-  id('openExport').onclick=()=>exportDialog.showModal();
+  function resetExportResults(){
+    exportRevision++;
+    if(videoUrl)URL.revokeObjectURL(videoUrl);
+    videoUrl='';
+    for(const name of ['sceneExportStatus','archiveStatus','svgStatus','videoStatus']){
+      const status=id(name);
+      if(status.dataset.url)URL.revokeObjectURL(status.dataset.url);
+      delete status.dataset.url;
+      status.replaceChildren();
+    }
+  }
+  id('openExport').onclick=()=>{
+    if(!exporting&&!id('exportScene').disabled)resetExportResults();
+    exportDialog.showModal();
+  };
   exportDialog.addEventListener('click',event=>{
     if(event.target!==exportDialog)return;
     const box=exportDialog.getBoundingClientRect();
@@ -561,45 +589,46 @@
     for(const tool of tools)if(tool.open){tool.open=false;tool.querySelector('summary').focus();}
   });
   document.addEventListener('visibilitychange',playback);
-  id('copySvg').onclick=async()=>{
-    const status=id('copyStatus');
-    const svg=transparentSvg();
+  // save the artwork as a transparent .svg file
+  // crop the SVG to the box of the artwork: the viewBox and the size become the object's box (in artboard pixels)
+  function cropSvg(svg,box){
+    const tag=svg.match(/^<svg[^>]*>/)?.[0],vb=tag?.match(/viewBox="([^"]+)"/);
+    if(!box||!vb)return svg;
+    const [,,W,H]=vb[1].split(/[ ,]+/).map(Number),n=v=>Number(v.toFixed(3));
+    const t=tag.replace(/ width="[^"]*"/,' width="'+Math.round(box.w*artboard.width)+'"').replace(/ height="[^"]*"/,' height="'+Math.round(box.h*artboard.height)+'"')
+      .replace(/viewBox="[^"]+"/,'viewBox="'+[box.x*W,box.y*H,box.w*W,box.h*H].map(n).join(' ')+'"');
+    return t+svg.slice(tag.length);
+  }
+  function saveSvg(){
+    const status=id('svgStatus');
     try{
-      if(window.ClipboardItem?.supports?.('image/svg+xml') && navigator.clipboard?.write){
-        const formats={};
-        for(const type of ['image/svg+xml','text/plain'])formats[type]=new Blob([svg],{type});
-        try{
-          await navigator.clipboard.write([new ClipboardItem(formats)]);
-        }catch{
-          await navigator.clipboard.writeText(svg);
-        }
-      }else{
-        await navigator.clipboard.writeText(svg);
-      }
-      status.textContent='Transparent SVG copied.';
-    }catch{
-      const field=document.createElement('textarea');
-      field.readOnly=true;field.value=svg;field.setAttribute('aria-label','SVG source');
-      status.replaceChildren('Select and copy the SVG source.',field);
-      field.focus();field.select();
-    }
-  };
-  async function exportArtwork(format,seconds=10){
+      const file=new Blob([cropSvg(transparentSvg(),contentBox())],{type:'image/svg+xml'});
+      const href=URL.createObjectURL(file),link=document.createElement('a');
+      link.href=href;link.download='lepto-'+activeDesignId().replace(/^field\./,'')+'.svg';link.textContent=link.download;
+      if(status.dataset.url)URL.revokeObjectURL(status.dataset.url);
+      status.dataset.url=href;status.replaceChildren(link);link.click();
+      return 'Saved '+link.download;
+    }catch(error){status.textContent='SVG export failed. '+(error.message||'');return status.textContent;}
+  }
+  id('saveSvg').onclick=saveSvg;
+  async function exportArtwork(format,seconds=10,transparent=format==='png'){
     if(exporting)return;
     const button=format==='mp4'?document.querySelector('[data-mp4-seconds="'+seconds+'"]'):id(format==='gif'?'exportGif':'exportPng');
     const status=id('videoStatus');
+    const revision=exportRevision,slug=activeDesignId().replace(/^field\./,'');
     const {width,height}=artboard,route=location.href;
-    const locked=document.querySelectorAll('main,#toggle,#browse,#exportDialog > button,#exportDialog .movie-exports');
+    const locked=document.querySelectorAll('main,#toggle,#browse,#exportDialog .export-group');
     exporting=true;button.disabled=true;id('openExport').firstChild.textContent='Exporting… ';playback();
     for(const element of locked)element.inert=true;
     status.textContent='Preparing '+format.toUpperCase()+'…';
     if(videoUrl){URL.revokeObjectURL(videoUrl);videoUrl='';}
     try{
-      const {exportVideo,exportGif,exportPng}=await import('./export-mp4.js?v=wave-fps');
+      artwork.setExportResolution(true);
+      const {exportVideo,exportGif,exportPng}=await import('./export-mp4.js?v=video-cpu-1');
       const encode={mp4:exportVideo,gif:exportGif,png:exportPng}[format];
       const blob=await encode({
-        inkColors:[params.first,params.second,...params.palette,params.filmColor],
-        width,height,seconds,fps:artwork.smooth?60:24,colors:params.backgrounds,
+        inkColors:[params.first,params.second,...params.palette,params.filmColor,...(params.shape==='field'&&isSignalIconScene(params.variant)?[signalAccentColor]:[])],
+        transparent,crop:format==='png'?contentBox():null,width,height,seconds,fps:artwork.smooth?60:24,colors:params.backgrounds,
         solidBackground:params.backgroundMode==='solid'?params.solidBackground:null,
         animatedGrid:params.filmEnabled&&params.filmMotion&&params.speed>0,
         gridSvg:()=>filmGrid.snapshot(width,height),
@@ -608,59 +637,121 @@
             throw new Error('The composition changed. Start the export again.');
           if(dt)advance(dt*params.speed);
         },
-        artwork:()=>{draw();return id(isTraffic()?'trafficArt':'art');},
-        progress:percent=>{status.textContent='Rendering '+percent+'%';}
+        artwork:()=>{
+          if(revision!==exportRevision)throw new Error('Scene changed.');
+          draw();return id(isTraffic()?'trafficArt':'art');
+        },
+        progress:percent=>{if(revision===exportRevision)status.textContent='Rendering '+percent+'%';}
       });
+      if(revision!==exportRevision)return;
       videoUrl=URL.createObjectURL(blob);
       const link=document.createElement('a');
-      link.href=videoUrl;link.download='lepto-'+(params.shape==='field'?params.variant:params.shape)+(format==='png'?'.png':'-'+seconds+'s.'+format);
-      link.textContent='Download '+format.toUpperCase();status.replaceChildren(link);link.click();
-    }catch(error){status.textContent=error.message||'Export failed. Please try again.';}
+      link.href=videoUrl;link.download='lepto-'+slug+(format==='png'?'.png':'-'+seconds+'s.'+format);
+      link.textContent=link.download;status.replaceChildren(link);link.click();
+    }catch(error){if(revision===exportRevision)status.textContent=error.message||'Export failed. Please try again.';}
     finally{
+      artwork.setExportResolution(false);
       for(const element of locked)element.inert=false;
       button.disabled=false;exporting=false;id('openExport').firstChild.textContent='Export ';playback();
     }
   }
-  async function exportSceneHtml(button,onlyCurrent){
-    const status=id('sceneExportStatus');
-    button.disabled=true;status.textContent='Preparing HTML…';
-    try{
-      const presets={};
-      for(const {shape,variant,link} of routes){
-        const key=designId(shape,variant);
-        if(onlyCurrent&&key!==activeDesignId())continue;
-        const base={...studioDefaults,...(shape==='text-3d'?volumeDefaults:{}),shape,variant};
-        const defaults=designSnapshot(base);
-        let saved;
-        try{saved=onlyCurrent?designSnapshot():readDefault(key);}catch{}
-        const settings={...defaults,...saved};
-        if(defaults.field)settings.field={...defaults.field,...saved?.field};
-        settings.colorMode=fillMode(settings.colorMode);settings.palette=leptoPalette.slice();
-        presets[key]={name:link.textContent,settings};
-      }
-      const html=await makeSceneHtml(presets);
-      const href=URL.createObjectURL(html);
-      const download=document.createElement('a');
-      download.href=href;download.download=onlyCurrent?activeDesignId().replace(/^field\./,'')+'.html':'lepto-scenes.html';download.textContent='Download HTML';
-      if(status.dataset.url)URL.revokeObjectURL(status.dataset.url);
-      const code=document.createElement('details'),label=document.createElement('summary');
-      label.textContent='View HTML code';code.append(label);
-      code.ontoggle=async()=>{
-        if(!code.open||code.querySelector('textarea'))return;
-        const field=document.createElement('textarea');field.readOnly=true;
-        field.setAttribute('aria-label','Standalone HTML code');field.value=await html.text();
-        code.append(field);
-      };
-      status.dataset.url=href;status.replaceChildren(download,code);download.click();
-    }catch(error){status.textContent='HTML export failed. '+error.message;}
-    finally{button.disabled=false;}
+  function libraryPresets(){
+    const presets={};
+    for(const {shape,variant,link} of routes){
+      const key=designId(shape,variant);
+      const base={...studioDefaults,...(shape==='text-3d'?volumeDefaults:{}),shape,variant};
+      const defaults=designSnapshot(base);
+      let saved;
+      try{saved=readDefault(key);}catch{}
+      const settings={...defaults,...saved};
+      if(defaults.field)settings.field={...defaults.field,...saved?.field};
+      settings.colorMode=fillMode(settings.colorMode);settings.palette=leptoPalette.slice();
+      presets[key]={name:link.textContent,settings};
+    }
+    return presets;
   }
-  id('exportScenes').onclick=e=>exportSceneHtml(e.currentTarget,false);
-  id('exportScene').onclick=e=>exportSceneHtml(e.currentTarget,true);
+  async function exportSceneHtml(onlyCurrent){
+    const revision=exportRevision,key=activeDesignId();
+    const status=id(onlyCurrent?'sceneExportStatus':'archiveStatus');
+    const buttons=[id('exportScene'),id('exportScenes')];
+    for(const control of buttons)control.disabled=true;
+    status.textContent=onlyCurrent?'Preparing '+id('designTitle').textContent+'…':'Preparing scene files…';
+    try{
+      const presets=onlyCurrent?{
+        [key]:{name:id('designTitle').textContent,settings:structuredClone(designSnapshot())}
+      }:libraryPresets();
+      const keys=Object.keys(presets);
+      const assets=await loadSceneAssets(keys);
+      const file=onlyCurrent?makeSceneHtml(key,presets[key],assets):await makeSceneArchive(presets,assets);
+      if(revision!==exportRevision)return;
+      const href=URL.createObjectURL(file);
+      const download=document.createElement('a');
+      download.href=href;
+      download.download=onlyCurrent?key.replace(/^field\./,'')+'.html':'lepto-scenes.zip';
+      download.textContent=onlyCurrent?download.download:'lepto-scenes.zip · '+keys.length+' scenes';
+      if(status.dataset.url)URL.revokeObjectURL(status.dataset.url);
+      status.dataset.url=href;
+      status.replaceChildren(download);
+      if(onlyCurrent){
+        const code=document.createElement('details'),label=document.createElement('summary');
+        label.textContent='View HTML code';code.append(label);
+        code.ontoggle=async()=>{
+          if(!code.open||code.querySelector('textarea'))return;
+          const field=document.createElement('textarea');field.readOnly=true;
+          field.setAttribute('aria-label','Standalone HTML code');field.value=await file.text();
+          code.append(field);
+        };
+        status.append(code);
+      }
+      download.click();
+    }catch(error){if(revision===exportRevision)status.textContent='HTML export failed. '+error.message;}
+    finally{for(const control of buttons)control.disabled=false;}
+  }
+  id('exportScenes').onclick=()=>exportSceneHtml(false);
+  id('exportScene').onclick=()=>exportSceneHtml(true);
   id('exportGif').onclick=()=>exportArtwork('gif');
   for(const button of document.querySelectorAll('[data-mp4-seconds]')){
     button.onclick=()=>exportArtwork('mp4',Number(button.dataset.mp4Seconds));
   }
   id('exportPng').onclick=()=>exportArtwork('png');
+  // right-click on the canvas: export menu (SVG, PNG, 30 s video)
+  const menu=id('canvasMenu'),toast=id('canvasToast'),items=[...menu.querySelectorAll('button')];
+  let toastTimer=0,menuExport=false;
+  function note(text,keep){
+    clearTimeout(toastTimer);toast.textContent=text;toast.hidden=!text;
+    if(text&&!keep)toastTimer=setTimeout(()=>{toast.hidden=true;},3000);
+  }
+  function closeMenu(){menu.hidden=true;}
+  stage.addEventListener('contextmenu',event=>{
+    event.preventDefault();
+    for(const item of items)item.disabled=exporting&&item.dataset.export!=='svg';
+    menu.hidden=false;
+    menu.style.left=Math.max(8,Math.min(event.clientX,innerWidth-menu.offsetWidth-8))+'px';
+    menu.style.top=Math.max(8,Math.min(event.clientY,innerHeight-menu.offsetHeight-8))+'px';
+    items.find(item=>!item.disabled)?.focus();
+  });
+  document.addEventListener('pointerdown',event=>{if(!menu.contains(event.target))closeMenu();},true);
+  addEventListener('blur',closeMenu);addEventListener('resize',closeMenu);
+  menu.addEventListener('keydown',event=>{
+    const live=items.filter(item=>!item.disabled),i=live.indexOf(document.activeElement);
+    if(event.key==='Escape'||event.key==='Tab'){event.preventDefault();closeMenu();}
+    else if(event.key==='ArrowDown'||event.key==='ArrowUp'){event.preventDefault();live[(i+(event.key==='ArrowDown'?1:live.length-1))%live.length]?.focus();}
+  });
+  // show the progress of a menu export in the toast
+  new MutationObserver(()=>{if(menuExport)note(id('videoStatus').textContent,true);})
+    .observe(id('videoStatus'),{childList:true,characterData:true,subtree:true});
+  menu.addEventListener('click',async event=>{
+    const item=event.target.closest('button');if(!item||item.disabled)return;
+    closeMenu();
+    const kind=item.dataset.export;
+    if(kind==='svg'){note(saveSvg());return;}
+    menuExport=true;
+    try{await (kind==='png'?exportArtwork('png'):exportArtwork('mp4',30));}
+    finally{
+      menuExport=false;
+      const status=id('videoStatus'),link=status.querySelector('a');
+      note(link?'Saved '+link.download:status.textContent);
+    }
+  });
   artwork.start(()=>import('./vendor/three.module.min.js'));controlsReady=true;playback();
 })();

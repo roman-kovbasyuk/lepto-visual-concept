@@ -281,7 +281,8 @@ function elHTML(e){
   if (e.k === 'v') return `<video class="el rv rv--bg" data-vsrc="${e.src}" poster="${e.poster||''}" muted playsinline loop preload="none" style="${box};object-fit:cover"></video>`;
   if (e.k === 'f') return `<div class="el rv live" data-live="${e.src}" data-interactive style="${box}"></div>`;
   const f = e.s[0], lh = f.lh === 'a' ? 'normal' : (f.lh[0]==='%' ? f.lh[1]/100 : f.lh[1]+'px');
-  const st = [`left:${e.x}px`,`top:${e.y}px`,`width:${e.w}px`,`line-height:${lh}`,
+  // the block takes the size of its first run: its line box (strut) then matches the text and adds no extra space
+  const st = [`left:${e.x}px`,`top:${e.y}px`,`width:${e.w}px`,`font-size:${f.sz}px`,`line-height:${lh}`,
     `white-space:${e.ar==='WIDTH_AND_HEIGHT'?'pre':'pre-wrap'}`, `text-align:${(e.ah||'LEFT').toLowerCase().replace('justified','justify')}`];
   if (e.av && e.av !== 'TOP') st.push(`height:${e.h}px`,'display:flex','flex-direction:column',`justify-content:${e.av==='CENTER'?'center':'flex-end'}`);
   if (e.op !== undefined) st.push(`--o:${e.op}`);

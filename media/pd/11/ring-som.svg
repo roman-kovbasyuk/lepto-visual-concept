@@ -1,0 +1,27 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="441.573" height="444.573" viewBox="0 0 441.573 444.573" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="Vector" filter="url(#filter0_d_0_19)">
+<use xlink:href="#stroke0_0_19" fill="black" shape-rendering="crispEdges"/>
+<mask id="stroke1_0_19" maskUnits="userSpaceOnUse" x="4.7867" y="-0.64266" width="432" height="435" fill="black">
+<rect fill="white" x="4.7867" y="-0.64266" width="432" height="435"/>
+<use xlink:href="#stroke0_0_19"/>
+</mask>
+<path d="M434.787 216.857C434.787 335.875 338.976 432.357 220.787 432.357C102.598 432.357 6.7867 335.875 6.7867 216.857C6.7867 97.84 102.598 1.35734 220.787 1.35734C338.976 1.35734 434.787 97.84 434.787 216.857Z" stroke-width="2.71468" stroke="url(#paint0_linear_0_19)" shape-rendering="crispEdges" mask="url(#stroke1_0_19)"/>
+</g>
+<defs>
+<filter id="filter0_d_0_19" x="-1.19209e-07" y="0" width="441.573" height="444.573" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dy="5.42936"/>
+<feGaussianBlur stdDeviation="2.71468"/>
+<feComposite in2="hardAlpha" operator="out"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.25 0"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_0_19"/>
+<feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_0_19" result="shape"/>
+</filter>
+<linearGradient id="paint0_linear_0_19" x1="380.76" y1="119.192" x2="73.1981" y2="126.389" gradientUnits="userSpaceOnUse">
+<stop offset="0.0144231" stop-color="#31B1E7"/>
+<stop offset="1" stop-color="#86D2FB" stop-opacity="0"/>
+</linearGradient>
+<path id="stroke0_0_19" d="M220.787 432.357C338.976 432.357 434.787 335.875 434.787 216.857C434.787 97.84 338.976 1.35734 220.787 1.35734C102.598 1.35734 6.7867 97.84 6.7867 216.857C6.7867 335.875 102.598 432.357 220.787 432.357Z"/>
+</defs>
+</svg>

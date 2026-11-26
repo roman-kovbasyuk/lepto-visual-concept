@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#05070d">
 <title>Lepto — Visuals Generator</title>
-
-<link rel="stylesheet" href="style.css?v=workspace-tools"><script defer src="satellite-samples.js"></script><script defer src="ground-antenna-samples.js?v=dish-mast"></script><script defer src="fonts/outlines.js?v=car-labels-1"></script><script defer src="field-patterns.js?v=compact-switchboard"></script><script defer src="film-grid.js?v=small-tiles"></script><script defer src="extruded-text.js?v=volume-signal"></script><script defer src="traffic.js?v=curve-launch"></script><script defer src="artwork.js"></script><script defer src="scene-export.js"></script><script defer src="studio.js?v=artwork-only"></script>
+<link rel="preload" href="fonts/FragmentMono-Regular.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="style.css?v=canvas-menu-1"><script defer src="satellite-samples.js?v=telecom-v1-wings2"></script><script defer src="ground-antenna-samples.js?v=dish-mast"></script><script defer src="fonts/outlines.js?v=latin-2"></script><script defer src="field-patterns.js?v=newsstrip-1"></script><script defer src="film-grid.js?v=small-tiles"></script><script defer src="extruded-text.js?v=volume-signal"></script><script defer src="traffic.js?v=display-density-1"></script><script defer src="artwork.js?v=turn-1"></script><script defer src="scene-export.js?v=scene-zip-1"></script><script defer src="studio.js?v=crop-1"></script>
 </head>
 <body>
 <header>
@@ -13,7 +13,7 @@
 </header>
 <main>
 <nav id="library" aria-label="Shapes"><h2>Shapes</h2><div id="objects"></div><h3>Character fields</h3><div id="fields"></div><h3>Traffic</h3><div id="trafficDesigns"></div></nav>
-<div id="viewport"><div class="canvas-heading"><h2 id="designTitle">Satellite</h2><span>1920 × 1080</span></div><div class="canvas-space"><section id="stage" aria-label="Generative artwork" title="Scroll to zoom · Hold and drag to pan"><svg id="filmLayer" aria-hidden="true"></svg><canvas id="art" role="img" aria-label="Satellite rendered from a photograph in LEPTO letters and symbols"></canvas><canvas id="trafficArt" width="1920" height="1080" role="img" aria-label="Typographic traffic"></canvas></section></div>
+<div id="viewport"><div class="canvas-heading"><h2 id="designTitle">Satellite</h2><span>1920 × 1080</span></div><div class="canvas-space"><section id="stage" aria-label="Generative artwork" title="Scroll to zoom · Hold and drag to pan · Right-click to export"><svg id="filmLayer" aria-hidden="true"></svg><canvas id="art" role="img" aria-label="Satellite rendered from a photograph in LEPTO letters and symbols"></canvas><canvas id="trafficArt" width="1920" height="1080" role="img" aria-label="Typographic traffic"></canvas></section></div>
 <div class="canvas-tools" role="group" aria-label="Canvas controls">
 <div class="play-tools"><button id="play" type="button">Pause</button></div>
 <div class="zoom" role="group" aria-label="Canvas zoom"><button id="zoomOut" aria-label="Zoom out" title="Zoom out">−</button><button id="zoomReset" title="Reset zoom and pan" aria-label="Reset zoom and pan">100%</button><button id="zoomIn" aria-label="Zoom in" title="Zoom in">+</button></div>
@@ -50,6 +50,9 @@
 <label hidden>Ribbon width<output for="ribbonWidth"></output><input type="range" id="ribbonWidth" min="1" max="24" step="1"></label>
 <label hidden>Phase shift<output for="phaseShift"></output><input type="range" id="phaseShift" min="-180" max="180" step="1"></label>
 <label class="option" hidden>Animate phase shift<input type="checkbox" id="animatePhase"></label>
+<label hidden>Star spacing<output for="starSpacing"></output><input type="range" id="starSpacing" min="8" max="160" step="1"></label>
+<label hidden>Randomness<output for="starRandomness"></output><input type="range" id="starRandomness" min="0" max="100" step="1"></label>
+<label hidden>Variation<output for="starVariation"></output><input type="range" id="starVariation" min="0" max="100" step="1"></label>
 <label><span id="structureLabel">Structure</span><output for="fieldStructure"></output><input type="range" id="fieldStructure" min="0" max="100"></label>
 <label class="option">Field seed<input type="number" id="fieldSeed" min="0" max="4294967295" step="1"></label>
 </div>
@@ -76,20 +79,36 @@
 </main>
 <dialog id="exportDialog" aria-labelledby="exportTitle">
 <div class="dialog-heading"><h2 id="exportTitle">Export artwork</h2><form method="dialog"><button class="icon-button" aria-label="Close export">×</button></form></div>
-<p class="dimensions">1920 × 1080 px</p>
-<button id="copySvg" type="button">Copy transparent SVG</button><div id="copyStatus" role="status"></div>
-
-<button id="exportPng" type="button">Export PNG</button>
-<h3>MP4 movie</h3>
-<div class="movie-exports" role="group" aria-label="Export MP4">
-<button id="exportMp4" type="button" data-mp4-seconds="10">10 s</button>
-<button type="button" data-mp4-seconds="30">30 s</button>
-<button type="button" data-mp4-seconds="60">60 s</button>
+<section class="export-group" aria-labelledby="exportSceneName">
+<div class="export-context"><h3 id="exportSceneName"></h3><span class="dimensions">1920 × 1080</span></div>
+<button id="exportScene" class="export-primary" type="button">Download scene HTML</button>
+<div id="sceneExportStatus" class="export-result" role="status"></div>
+<div class="export-formats">
+<button id="exportPng" type="button">Save PNG</button>
+<button id="saveSvg" type="button">Save SVG</button>
 </div>
-<button id="exportGif" type="button">Export transparent GIF · 10 sec</button><div id="videoStatus" role="status"></div>
-<button id="exportScene" type="button">Export this scene as HTML</button>
-<button id="exportScenes" type="button">Export all scenes as HTML</button><div id="sceneExportStatus" role="status"></div>
+<div id="svgStatus" class="export-result" role="status"></div>
+</section>
+<section class="export-group" aria-labelledby="movieTitle">
+<h3 id="movieTitle">Animation</h3>
+<div class="movie-exports" role="group" aria-label="MP4 duration">
+<button id="exportMp4" type="button" data-mp4-seconds="10">MP4 · 10 s</button>
+<button type="button" data-mp4-seconds="30">MP4 · 30 s</button>
+<button type="button" data-mp4-seconds="60">MP4 · 60 s</button>
+</div>
+<button id="exportGif" type="button">GIF · 10 s</button>
+</section>
+<div id="videoStatus" class="export-result" role="status"></div>
+<section class="export-group" aria-labelledby="libraryExportTitle">
+<h3 id="libraryExportTitle">All scenes</h3>
+<button id="exportScenes" type="button">Download HTML files as ZIP</button>
+<div id="archiveStatus" class="export-result" role="status"></div>
+</section>
 </dialog>
-<script>/* deck: open the shape named in the address (?shape=satellite), not the last saved one */
-addEventListener('load',()=>{const w=new URLSearchParams(location.search);if(!w.has('shape'))return;const a=[...document.querySelectorAll('#library a')].find(a=>{const u=new URLSearchParams(a.getAttribute('href').split('?')[1]||'');return u.get('shape')===w.get('shape')&&(u.get('variant')||'')===(w.get('variant')||'')});if(a&&a.getAttribute('aria-current')!=='page')a.click();});</script>
+<div id="canvasMenu" class="canvas-menu" role="menu" aria-label="Export artwork" hidden>
+<button type="button" role="menuitem" data-export="svg">SVG <small>Transparent</small></button>
+<button type="button" role="menuitem" data-export="png">PNG <small>Transparent</small></button>
+<button type="button" role="menuitem" data-export="mp4">Video <small>MP4 · 30 s</small></button>
+</div>
+<div id="canvasToast" class="canvas-toast" role="status" hidden></div>
 </body></html>

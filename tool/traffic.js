@@ -271,7 +271,7 @@ function makeTraffic({width,height,spacing,fast,bottleneck,fleetSeed,outline,alp
       ctx.save();
       if(s.trafficDirection==='left'){ctx.translate(width,0);ctx.scale(-1,1);}
       ctx.strokeStyle=color(height*.5,s);ctx.globalAlpha=.32;
-      ctx.lineWidth=width/(target.width*v.k);ctx.stroke(guide.path);ctx.restore();
+      ctx.lineWidth=width/(1920*v.k);ctx.stroke(guide.path);ctx.restore();
     }
     for(const car of cars){
       const body=bodyFor(car);

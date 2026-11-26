@@ -341,10 +341,13 @@ const signalWaveAmplitude=(signalIconHalfHeight-2)*.8*.88;
 function signalWaveCycle(x){
   return Math.floor((x-signalWaveStart)/signalWavePeriod);
 }
+// After the divider (from the third cycle) the lost signal is drawn at half height.
+const signalLossHeight=.5;
 function signalWaveHeight(x,cycle){
   const phase=(x-signalWaveStart)/signalWavePeriod-cycle;
   const sine=-Math.cos(2*Math.PI*phase);
-  return 50-signalWaveAmplitude*sine*(1.4-.4*sine*sine);
+  const amplitude=signalWaveAmplitude*(cycle>=2?signalLossHeight:1);
+  return 50-amplitude*sine*(1.4-.4*sine*sine);
 }
 // Measure the stroke in character cells, so its width follows the local normal.
 let signalWaveGrid;
