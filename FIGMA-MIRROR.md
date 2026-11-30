@@ -193,3 +193,46 @@ The PowerPoint of 26 Nov 2026 is the latest version of the pitch. Copy these cha
   partner list and quote at 28 px; the chart is 1.112 times taller (grid y 318 to 918.7), legend from y 498.5, years at y 944.6, "YEAR" at y 986.5.
 - 17 The ask: Empa logo 251.9 × 47.4 at (80, 924.8); ESA BIC logo 314.8 × 43.1 at (482.8, 929).
 - The download copy media/files/Lepto-Deck.pptx has the slide 2 screen recording at 1938 × 1080 (the original is 3966 × 2210), so that the file is smaller than 25 MiB for Cloudflare.
+
+## Slide 31 "The brand in the pitch deck": the download button (2026-11-30)
+
+- The "Download the pitch deck · PPT" button is now Lepto blue (#31B1E7) with deep-space text (#020833).
+- The button is centred on the slide (x = 960) below the thumbnails, at y = 830.
+
+## Opening slide and business cards (2026-11-30)
+
+- Opening slide: it is now drawn in code (`DECK_CUSTOM.opening`), not the Figma frame 308:13.
+  - The background is the live "Star field" scene from the generator (`scenes/starfield-dark.html`) on the horizon gradient.
+  - The header has the logo at the left, with a line at y = 160.
+  - The title is aligned left at x = 120, 104 px.
+  - The stars fade to transparent from y = 440 to y = 780, so the horizon glow below has no stars.
+  - The footer has "Swiss Professionals for Lepto AG", "30 November 2026" and "Version 1.0", with a line at y = 944.
+- Business cards slide:
+  - The slide ground is light grey (#ECEEF1). The form and the switches use dark type.
+  - The dark card front is #05070D, not #020833.
+  - The "Download for print" button is Lepto blue, 48 px lower, and its first line is bold.
+  - The name and the website on the card front are Lepto blue (#31B1E7), on the white and on the dark front, and in the print PDF.
+  - The "Download for print" button is 50 % larger: 30 px and 21 px type, 21 × 48 px padding.
+
+## Slide order (2026-11-30)
+
+- "Drawn, not typed" (263:19391) is removed from the deck.
+- "Logo on white, blue and navy" (263:19473) is removed. "Logo colors" (white and black halves with downloads) moved from the Color section to its place, slide 5 in the Logo section.
+- The deck now has 46 slides.
+
+## Contents slide and thank-you slide (2026-11-30)
+
+- New slide 2 "Contents", drawn in code (`DECK_CUSTOM.toc`):
+  - The header is "00 Contents" with the logo at the right. The heading is "In this presentation".
+  - The left column lists the six parts with their first slide number: 01 Logo, 02 Color, 03 Typography, 04 Visual language and generator, 05 Brand in use, 06 Pitch deck. A click opens that slide.
+  - The right column has the label "From the design team" and two short paragraphs about the new logo and the parts of the presentation.
+- The pitch deck section opener now has the number 06 (it was 05), the same as in the contents.
+- The last slide "Thank you" is drawn in code (`DECK_CUSTOM.thanks`), not the Figma frame 248:1241.
+  - It has the same star field, horizon glow, header and footer as the opening slide.
+  - "Thank you" is 180 px, aligned left. Below it is "Questions, thoughts and next steps."
+  - The footer has "Lepto AG · Visual identity" at the left and "lepto.ch" at the right.
+- The deck now has 47 slides.
+- Business cards: the back has an editable slogan, "Powering 6G communication / in space and on Earth" (a two-line Slogan field in the form).
+  - White back and gradient back: centred at the bottom, 56 px from the edge, 22 px / 28 px. Black 60 % on white, white 78 % on dark.
+  - Lambda field back: at the top left, because the logo is at the bottom left.
+  - The print PDF draws the slogan in the same place.

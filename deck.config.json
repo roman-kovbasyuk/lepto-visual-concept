@@ -54,7 +54,42 @@
     {
       "name": "Intro",
       "slides": [
-        "308:13"
+        {
+          "custom": "opening",
+          "id": "opening",
+          "title": "Opening",
+          "bg": "#000000",
+          "data": {
+            "head": "Lepto Logo and\nVisual Design Language",
+            "credits": "Swiss Professionals for Lepto AG",
+            "date": "30 November 2026",
+            "version": "Version 1.0"
+          }
+        },
+        {
+          "custom": "toc",
+          "id": "contents",
+          "title": "Contents",
+          "bg": "#000000",
+          "data": {
+            "num": "00",
+            "name": "Contents",
+            "head": "In this presentation",
+            "items": [
+              ["01", "Logo", "logo-compare"],
+              ["02", "Color", "color-palette"],
+              ["03", "Typography", "230:458"],
+              ["04", "Visual language and generator", "kv-satellite"],
+              ["05", "Brand in use", "230:61255"],
+              ["06", "Pitch deck", "pitch-intro"]
+            ],
+            "noteLabel": "From the design team",
+            "note": [
+              "Lepto has a new logo. The λ, the sign of a wavelength, now opens the name, and each letter is drawn from the same few shapes.",
+              "This presentation shows the identity built around it: the logo, the colors and the typography, the visual language with its live generator, examples of the brand in use, and the pitch deck in the new design."
+            ]
+          }
+        }
       ]
     },
     {
@@ -69,9 +104,14 @@
         },
         "312:2",
         "230:449",
-        "263:19473",
-        "262:19362",
-        "263:19391"
+        {
+          "custom": "logocolors",
+          "id": "color-logo",
+          "title": "Logo colors",
+          "bg": "#000000",
+          "data": {}
+        },
+        "262:19362"
       ]
     },
     {
@@ -81,13 +121,6 @@
           "custom": "palette",
           "id": "color-palette",
           "title": "Brand colors",
-          "bg": "#000000",
-          "data": {}
-        },
-        {
-          "custom": "logocolors",
-          "id": "color-logo",
-          "title": "Logo colors",
           "bg": "#000000",
           "data": {}
         },
@@ -284,7 +317,7 @@
           "custom": "cards",
           "id": "use-cards",
           "title": "Business cards",
-          "bg": "#002443",
+          "bg": "#ECEEF1",
           "data": {
             "scene": "lambda",
             "fields": {
@@ -294,7 +327,8 @@
               "email": "elena@lepto.ch",
               "phone": "+41 00 000 00 00",
               "address": "Überlandstrasse 129, 8600 Dübendorf",
-              "web": "lepto.ch"
+              "web": "lepto.ch",
+              "slogan": "Powering 6G communication\nin space and on Earth"
             }
           }
         }
@@ -309,7 +343,7 @@
           "title": "The brand in the pitch deck",
           "bg": "#000000",
           "data": {
-            "num": "05",
+            "num": "06",
             "name": "Pitch deck",
             "head": "The brand in the\npitch deck",
             "lead": "The same system carries the investor presentation: the space gradient, live glyph scenes, one type hierarchy and calm data slides.",
@@ -337,10 +371,10 @@
             ],
             "files": [
               [
-                1215,
-                390,
+                960,
+                830,
                 "media/files/Lepto-Deck.pptx",
-                "dark",
+                "blue",
                 "Download the pitch deck",
                 "PPT"
               ]
@@ -496,7 +530,17 @@
     {
       "name": "Thank you",
       "slides": [
-        "248:1241"
+        {
+          "custom": "thanks",
+          "id": "thanks",
+          "title": "Thank you",
+          "bg": "#000000",
+          "data": {
+            "head": "Thank you",
+            "sub": "Questions, thoughts and next steps.",
+            "foot": ["Lepto AG · Visual identity", "", "lepto.ch"]
+          }
+        }
       ]
     }
   ],

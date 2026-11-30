@@ -2,7 +2,9 @@
    Keys are slide ids (Figma frame ids, or ids in deck.config.json). Press C in the deck to hide or show the blocks.
    Voice: the design team writes about the project. No "we", "our" or "us". */
 window.NOTES = {
-  "308:13": "The second version of the Lepto logo and visual design language.",
+  "opening": "The second version of the Lepto logo and visual design language.",
+  "contents": "Six parts: the logo, color, typography, the visual language with its generator, the brand in use and the pitch deck.",
+  "thanks": "Questions, thoughts and next steps.",
   "312:2": "The previous logo already started with λ, the physics symbol for wavelength. The new logo is built on the lambda, and the lambda becomes the main graphic symbol.",
   "230:449": "The new logo on the space gradient: the main way the brand appears.",
   "263:19473": "The logo has three color versions: Lepto blue on white, white on dark blue, and Lepto blue on deep navy.",

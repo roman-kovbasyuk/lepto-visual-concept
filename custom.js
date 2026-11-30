@@ -102,9 +102,13 @@
 .ldl a.ldl-a{color:inherit;text-decoration:none;padding:12px 24px;border-radius:999px;transition:background .3s}
 .ldl.dark a.ldl-a:hover,.ldl.dark a.ldl-a:focus-visible{background:rgba(255,255,255,.16)}
 .ldl.light a.ldl-a:hover,.ldl.light a.ldl-a:focus-visible{background:rgba(2,8,51,.08)}
+.ldl.blue{color:#020833;background:#31B1E7;transition:background .3s}
+.ldl.blue span{opacity:.75}
+.ldl.blue a.ldl-a{background:rgba(2,8,51,.1)}
+.ldl.blue a.ldl-a:hover,.ldl.blue a.ldl-a:focus-visible{background:rgba(2,8,51,.22)}
 .bc{position:absolute;width:600px;height:600px;border-radius:10px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.35);transform-origin:0 0}
 .bc-front.light{background:#fff;color:#000}
-.bc-front.dark{background:#020833;color:#fff;box-shadow:0 30px 80px rgba(0,0,0,.35),inset 0 0 0 1px rgba(255,255,255,.08)}
+.bc-front.dark{background:#05070D;color:#fff;box-shadow:0 30px 80px rgba(0,0,0,.35),inset 0 0 0 1px rgba(255,255,255,.08)}
 .bc-flogo{position:absolute;left:56px;top:56px;width:150px}
 .bc-flogo svg,.bc-logo svg{display:block;width:100%}
 .bc-co{position:absolute;right:56px;top:64px;margin:0;font-size:26px;line-height:32px;opacity:.6}
@@ -112,7 +116,8 @@
 .bc-role{position:absolute;left:56px;top:304px;margin:0;font-size:26px;line-height:32px;opacity:.6;white-space:nowrap}
 .bc-info{position:absolute;left:56px;bottom:50px;margin:0;font-size:26px;line-height:40px}
 .bc-info span{display:block;white-space:nowrap}
-.bc-info .bc-web{color:inherit}
+.bc-info .bc-web{color:#31B1E7}
+.bc-front .bc-name{color:#31B1E7}
 .bc-back .gen-box{background:transparent}
 .bc-ground{position:absolute;inset:0;opacity:0;transition:opacity .5s}
 .bc-back.logo .bc-ground{opacity:1;z-index:2}
@@ -120,14 +125,19 @@
 .bc-back.logo .bc-logo,.bc-back.white .bc-logo{left:150px;bottom:calc(300px - 60.9px);width:300px}
 .bc-back.white{background:#fff}
 .bc-back.white .gen-box{visibility:hidden}
+/* the slogan on the back: centred at the bottom under the centred logo; at the top left when the lambda field is on (the logo is then at the bottom left) */
+.bc-slogan{position:absolute;left:56px;right:56px;bottom:56px;z-index:3;margin:0;font-size:22px;line-height:28px;text-align:center;white-space:pre;color:rgba(255,255,255,.78)}
+.bc-back.white .bc-slogan{color:rgba(0,0,0,.6)}
+.bc-back.field .bc-slogan{top:56px;bottom:auto;text-align:left}
 .bc-sw.off{opacity:.35;pointer-events:none}
 .bc-form{position:absolute;width:440px;margin:0;display:flex;flex-direction:column;gap:14px;z-index:5}
 .bc-form label{display:flex;flex-direction:column;gap:4px}
 .bc-form label span{font-size:15px;line-height:18px;letter-spacing:1.8px;text-transform:uppercase;color:#86D2FB}
-.bc-form input{all:unset;font-size:22px;line-height:30px;color:#fff;padding:6px 0 8px;border-bottom:1px solid rgba(255,255,255,.22);cursor:text}
-.bc-form input:focus{border-bottom-color:#86D2FB}
-.bc-dl{all:unset;position:absolute;translate:-50% 0;z-index:5;cursor:pointer;padding:14px 32px;border-radius:999px;background:#86D2FB;color:#000;font-size:20px;line-height:24px;text-align:center;white-space:nowrap;transition:background .3s}
-.bc-dl small{display:block;font-size:14px;line-height:18px;opacity:.6;margin-top:2px}
+.bc-form input,.bc-form textarea{all:unset;display:block;white-space:pre-wrap;font-size:22px;line-height:30px;color:#fff;padding:6px 0 8px;border-bottom:1px solid rgba(255,255,255,.22);cursor:text}
+.bc-form input:focus,.bc-form textarea:focus{border-bottom-color:#86D2FB}
+.bc-dl{all:unset;position:absolute;translate:-50% 0;z-index:5;cursor:pointer;padding:21px 48px;border-radius:999px;background:#86D2FB;color:#000;font-size:30px;line-height:36px;text-align:center;white-space:nowrap;transition:background .3s}
+.bc-dl b{font-weight:700}
+.bc-dl small{display:block;font-size:21px;line-height:27px;opacity:.6;margin-top:3px}
 .bc-dl:hover,.bc-dl:focus-visible{background:#b3e3fd}
 .bc-dl.busy{opacity:.6;cursor:progress}
 .bc-ctl{position:absolute;translate:-50% 0;display:flex;align-items:center;gap:16px;z-index:5;white-space:nowrap}
@@ -137,10 +147,44 @@
 .bc-sw button{all:unset;cursor:pointer;padding:10px 22px;border-radius:999px;font-size:18px;line-height:22px;color:rgba(255,255,255,.74);transition:background .3s,color .3s}
 .bc-sw button:hover{color:#fff}
 .bc-sw button[aria-pressed="true"]{background:#86D2FB;color:#000}
+/* the business card slide on a light grey ground: dark type and controls */
+.bcard .bc{box-shadow:0 24px 60px rgba(2,8,51,.16),0 0 0 1px rgba(2,8,51,.06)}
+.bcard .bc-form label span{color:#0F7BB5}
+.bcard .bc-form input,.bcard .bc-form textarea{color:#020833;border-bottom-color:rgba(2,8,51,.18)}
+.bcard .bc-form input:focus,.bcard .bc-form textarea:focus{border-bottom-color:#0F7BB5}
+.bcard .bc-ctl b{color:rgba(2,8,51,.6)}
+.bcard .bc-sw{box-shadow:inset 0 0 0 1px rgba(2,8,51,.18)}
+.bcard .bc-sw button{color:rgba(2,8,51,.7)}
+.bcard .bc-sw button:hover{color:#020833}
+.bcard .bc-sw button[aria-pressed="true"]{background:#020833;color:#fff}
+.bcard .bc-dl{background:#31B1E7;color:#020833}
+.bcard .bc-dl:hover,.bcard .bc-dl:focus-visible{background:#5cc3ee}
 .sec-thumb{position:absolute;top:540px;margin:0}
 .sec-thumb img{display:block;width:100%;border-radius:6px;box-shadow:0 0 0 1px rgba(255,255,255,.14)}
 .sec-thumb figcaption{margin-top:14px;font:400 20px/1.3 Arial,sans-serif;color:rgba(255,255,255,.62)}
 .sec-foot{position:absolute;left:120px;top:1000px;margin:0;font:400 20px/24px Arial,sans-serif;color:rgba(255,255,255,.5)}
+.op-logo{position:absolute;left:120px;top:70px;width:150px;z-index:3}
+.op-scrim{position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:2;pointer-events:none;background:radial-gradient(900px 320px at 560px 464px,rgba(0,0,0,.72),rgba(0,0,0,0))}
+.op-head{position:absolute;left:120px;top:356px;width:1680px;z-index:3;margin:0;text-align:left;font:500 104px/108px Arial,sans-serif;letter-spacing:-3.6px;color:#fff;white-space:pre}
+.op-foot{position:absolute;left:120px;top:984px;width:1680px;z-index:3;margin:0;display:flex;justify-content:space-between;font:400 20px/24px Arial,sans-serif;color:rgba(255,255,255,.62)}
+.op-foot b{font-weight:400;color:#fff}
+.op .sec-line{z-index:3}
+/* the horizon glow is drawn on the slide as well, so the star field can fade out above it: the stars stop where the glow starts */
+.op-ground{position:absolute;left:0;top:0;width:1920px;height:1080px;background:radial-gradient(79% 66.5% at 54% 122% in srgb,#457ba1 33%,#012143 75%,#010101 100%)}
+.op .gen-box{-webkit-mask-image:linear-gradient(#000 0,#000 440px,transparent 780px);mask-image:linear-gradient(#000 0,#000 440px,transparent 780px)}
+.op-head.big{top:360px;font-size:180px;line-height:180px;letter-spacing:-6px}
+.op-sub{position:absolute;left:120px;top:590px;z-index:3;margin:0;font:400 32px/1.4 Arial,sans-serif;color:rgba(255,255,255,.74)}
+.toc{position:absolute;left:120px;top:384px;width:760px;margin:0;padding:0;list-style:none;z-index:5}
+.toc li{border-top:1px solid rgba(255,255,255,.14)}
+.toc li:last-child{border-bottom:1px solid rgba(255,255,255,.14)}
+.toc a{display:flex;align-items:baseline;gap:28px;padding:18px 0 17px;color:#fff;text-decoration:none;font:400 34px/40px Arial,sans-serif;transition:color .3s}
+.toc a b{width:40px;font-weight:500;font-size:22px;color:#86D2FB}
+.toc a span{flex:1}
+.toc a i{font-style:normal;font-size:22px;color:rgba(255,255,255,.5)}
+.toc a:hover,.toc a:focus-visible{color:#31B1E7;outline:none}
+.toc-note{position:absolute;left:1040px;top:392px;width:760px}
+.toc-note p{margin:0 0 24px;font:400 28px/1.45 Arial,sans-serif;color:rgba(255,255,255,.82)}
+.toc-note p.toc-label{margin-bottom:20px;font-size:18px;line-height:22px;letter-spacing:2px;text-transform:uppercase;color:#86D2FB}
 .mock{position:absolute;transform-origin:0 0;pointer-events:none}
 .mock>*{position:absolute;margin:0}
 .lk-logo svg{display:block;width:100%}
@@ -563,6 +607,48 @@
     return null;
   };
 
+  /* opening and thanks — the first and the last slide drawn in code: the live star field from the Lepto Visuals Generator
+     (scenes/starfield-dark.html) over the horizon glow. The stars fade out where the glow starts. The header has the logo;
+     the footer has three cells (left, centre, right). */
+  const spaceSlide = (el, o, foot) => {
+    el.classList.add('op');
+    el.insertAdjacentHTML('beforeend', '<div class="op-ground"></div>');
+    const fx = live(el, 'scenes/starfield-dark.html', [0, 0, 1920, 1080], { title: 'Star field scene' });
+    el.insertAdjacentHTML('beforeend', '<div class="op-scrim"></div>'
+      + `<div class="op-logo rv">${LOGO}</div>`
+      + '<div class="sec-line" style="top:160px"></div><div class="sec-line" style="top:944px"></div>'
+      + `<p class="op-head rv${o.big ? ' big' : ''}" style="--d:.2s">${o.head || ''}</p>`
+      + (o.sub ? `<p class="op-sub rv" style="--d:.3s">${o.sub}</p>` : '')
+      + `<p class="op-foot rv" style="--d:.4s">${foot.map((t, i) => `<span>${i === 2 ? `<b>${t || ''}</b>` : (t || '')}</span>`).join('')}</p>`);
+    return fx;
+  };
+  window.DECK_CUSTOM.opening = (el, d) => { const o = d.data || {}; return spaceSlide(el, o, [o.credits, o.date, o.version]); };
+  window.DECK_CUSTOM.thanks = (el, d) => { const o = d.data || {}; return spaceSlide(el, { ...o, big: true }, o.foot || ['', '', '']); };
+
+  /* toc — the contents after the opening: the sections with their first slide number (a click opens that slide), and a
+     short message from the design team on the right. Each item names the id of the first slide of its section, so the
+     numbers stay correct when slides move. */
+  window.DECK_CUSTOM.toc = (el, d) => {
+    const o = d.data || {}, items = o.items || [];
+    el.insertAdjacentHTML('beforeend', `<p class="sec-num rv"><b>${o.num || '00'}</b>${o.name || 'Contents'}</p>`
+      + '<div class="sec-line" style="top:160px"></div><div class="sec-line" style="top:960px"></div>'
+      + `<div class="sec-logo rv">${LOGO}</div>`
+      + `<p class="sec-head rv" style="--d:.15s">${o.head || ''}</p>`
+      + `<ol class="toc rv" style="--d:.25s" data-interactive>${items.map(it => `<li><a href="#" data-to="${it[2]}"><b>${it[0]}</b><span>${it[1]}</span><i></i></a></li>`).join('')}</ol>`
+      + `<div class="toc-note rv" style="--d:.35s"><p class="toc-label">${o.noteLabel || ''}</p>${(o.note || []).map(t => `<p>${t}</p>`).join('')}</div>`
+      + '<p class="sec-foot">Lepto · Visual identity</p>');
+    const slides = () => [...document.querySelectorAll('#frame > section.slide')];
+    const numberOf = id => slides().findIndex(x => x.dataset.id === id) + 1;
+    const fill = () => el.querySelectorAll('.toc a').forEach(a => { const n = numberOf(a.dataset.to); a.querySelector('i').textContent = n > 0 ? String(n).padStart(2, '0') : ''; });
+    setTimeout(fill, 0);
+    el.querySelectorAll('.toc a').forEach(a => a.addEventListener('click', e => {
+      e.preventDefault(); e.stopPropagation();
+      const n = numberOf(a.dataset.to); if (n > 0) location.hash = '#' + n;
+      setTimeout(() => a.blur(), 0);
+    }));
+    return { enter: fill, leave() {} };
+  };
+
   /* palette — "Brand colors": the brand colors as a sphere of light that rises from the bottom edge, as on the horizon
      slides. White is the core; each ring is one color, and its area follows the share of a typical page.
      Black is the ground (the other half of the page). Lepto blue is the main color: the readout on its band names it.
@@ -673,16 +759,18 @@
      on the horizon gradient; "Lambda field" adds the lambda field from the generator (stopped on one frame, a still picture). People type their own details in the fields, and "Download for print"
      makes a PDF: front and back, 50 x 50 mm plus 3 mm bleed, 600 dpi. The PDF is made in the browser, so it works from file:// too. */
   const BC = { trim: 50, bleed: 3, dpi: 600 };
-  const BC_FIELDS = [['company', 'Company'], ['name', 'Name'], ['role', 'Role'], ['email', 'Email'], ['phone', 'Phone'], ['address', 'Address'], ['web', 'Website']];
+  const BC_FIELDS = [['company', 'Company'], ['name', 'Name'], ['role', 'Role'], ['email', 'Email'], ['phone', 'Phone'], ['address', 'Address'], ['web', 'Website'], ['slogan', 'Slogan']];
   const BC_FRONT = {
-    light: { bg: '#ffffff', logo: '#31B1E7', ink: '#000000', soft: 'rgba(0,0,0,.6)', web: '#000000' },  // type in black, not blue
-    dark:  { bg: '#020833', logo: '#31B1E7', ink: '#ffffff', soft: 'rgba(255,255,255,.62)', web: '#ffffff' },
+    light: { bg: '#ffffff', logo: '#31B1E7', ink: '#000000', soft: 'rgba(0,0,0,.6)', web: '#31B1E7', name: '#31B1E7' },  // the name and the website in Lepto blue, the other type in black
+    dark:  { bg: '#05070D', logo: '#31B1E7', ink: '#ffffff', soft: 'rgba(255,255,255,.62)', web: '#31B1E7', name: '#31B1E7' },
   };
   // the horizon gradient on a square card (600 units): the glow at the bottom edge
   const BC_GROUND = 'radial-gradient(1833px 856px at 50% 1071px,#86D2FB 0%,#002042 76%,#000 98.6%)';
   const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   // card layout, in units of the 600-unit card (the same numbers draw the preview and the print file)
   const BC_L = { pad: 56, logoW: 150, co: { top: 64, fs: 26, lh: 32 }, name: { top: 250, fs: 40, lh: 46 }, role: { top: 304, fs: 26, lh: 32 }, info: { bottom: 50, fs: 26, lh: 40 } };
+  const sloganLines = v => (v.slogan || '').split('\n').map(t => t.trim()).filter(Boolean);
+  const BC_SLOGAN = { pad: 56, fs: 22, lh: 28 };
   const infoLines = v => [v.email, v.phone, v.address, v.web].map(t => (t || '').trim()).filter(Boolean);
 
   // print: draw one side on a canvas (600 dpi, with bleed)
@@ -707,7 +795,7 @@
       const lw = BC_L.logoW * k, img = await svgImage(LOGO.replace('fill="#31B1E7"', `fill="${c.logo}"`), Math.round(lw), Math.round(lw * 812 / 2000));
       g.drawImage(img, ...at(BC_L.pad, BC_L.pad), lw, lw * 812 / 2000);
       text(v.company || '', 600 - BC_L.pad, BC_L.co.top, BC_L.co, c.soft, 'right');
-      text(v.name || '', BC_L.pad, BC_L.name.top, BC_L.name, c.ink);
+      text(v.name || '', BC_L.pad, BC_L.name.top, BC_L.name, c.name);
       text(v.role || '', BC_L.pad, BC_L.role.top, BC_L.role, c.soft);
       const lines = infoLines(v), top0 = 600 - BC_L.info.bottom - lines.length * BC_L.info.lh;
       lines.forEach((t, i) => text(t, BC_L.pad, top0 + i * BC_L.info.lh, BC_L.info, t === (v.web || '').trim() ? c.web : c.ink));
@@ -731,6 +819,9 @@
       const img = await svgImage(LOGO.replace('fill="#31B1E7"', `fill="${back === 'white' ? '#31B1E7' : '#fff'}"`), Math.round(lw), Math.round(lh));
       const [x, y] = field ? at(BC_L.pad, 600 - BC_L.pad - 180 * 812 / 2000) : at(300 - 150, 300 - 150 * 812 / 2000);
       g.drawImage(img, x, y, lw, lh);
+      const sl = sloganLines(v), P = BC_SLOGAN.pad, ink = back === 'white' ? 'rgba(0,0,0,.6)' : 'rgba(255,255,255,.78)';
+      const top0 = field ? P : 600 - P - sl.length * BC_SLOGAN.lh;
+      sl.forEach((t, i) => text(t, field ? P : 300, top0 + i * BC_SLOGAN.lh, BC_SLOGAN, ink, field ? 'left' : 'center'));
     }
     return cv;
   }
@@ -768,17 +859,17 @@
     const sw = (key, opts, cur) => `<div class="bc-sw" data-key="${key}">${opts.map(([m, t]) => `<button type="button" data-m="${m}" aria-pressed="${m === cur}">${t}</button>`).join('')}</div>`;
     el.insertAdjacentHTML('beforeend',
       `<form class="bc-form" data-interactive style="left:${X0}px;top:${Y0}px" autocomplete="off">`
-      + BC_FIELDS.map(([k, t]) => `<label><span>${t}</span><input name="${k}" value="${esc(v[k] || '')}" spellcheck="false"></label>`).join('')
+      + BC_FIELDS.map(([k, t]) => `<label><span>${t}</span>${k === 'slogan' ? `<textarea name="${k}" rows="2" spellcheck="false">${esc(v[k] || '')}</textarea>` : `<input name="${k}" value="${esc(v[k] || '')}" spellcheck="false">`}</label>`).join('')
       + `</form>`
       + `<div class="bc bc-front light" style="left:${FX}px;top:${Y0}px;transform:scale(${K})"><div class="bc-flogo"></div><p class="bc-co"></p>`
       + `<p class="bc-name"></p><p class="bc-role"></p><p class="bc-info"></p></div>`
-      + `<div class="bc bc-back field" style="left:${BX}px;top:${Y0}px;transform:scale(${K})"><div class="bc-ground"></div><div class="bc-logo">${LOGO.replace('fill="#31B1E7"', 'fill="#fff"')}</div></div>`
+      + `<div class="bc bc-back field" style="left:${BX}px;top:${Y0}px;transform:scale(${K})"><div class="bc-ground"></div><div class="bc-logo">${LOGO.replace('fill="#31B1E7"', 'fill="#fff"')}</div><p class="bc-slogan"></p></div>`
       // a White / Dark switch above each side; the dark back can carry the lambda field
       + `<div class="bc-ctl" data-interactive style="left:${FX + 240}px;top:${Y0 - 64}px"><b>Front</b>${sw('front', [['light', 'White'], ['dark', 'Dark']], front)}</div>`
       + `<div class="bc-ctl" data-interactive style="left:${BX + 240}px;top:${Y0 - 64}px"><b>Back</b>${sw('tone', [['white', 'White'], ['dark', 'Dark']], tone)}`
       + `<b>Lambda field</b>${sw('field', [['on', 'On'], ['off', 'Off']], 'off')}</div>`
       // the print download (the two sides as selected), centred under the cards
-      + `<button type="button" class="bc-dl" data-interactive style="left:${(FX + BX + 480) / 2}px;top:${Y0 + 512}px">Download for print<small>PDF · ${BC.trim} × ${BC.trim} mm + ${BC.bleed} mm bleed</small></button>`);
+      + `<button type="button" class="bc-dl" data-interactive style="left:${(FX + BX + 480) / 2}px;top:${Y0 + 560}px"><b>Download for print</b><small>PDF · ${BC.trim} × ${BC.trim} mm + ${BC.bleed} mm bleed</small></button>`);
     const $f = el.querySelector('.bc-front'), $b = el.querySelector('.bc-back');
     $b.querySelector('.bc-ground').style.background = BC_GROUND;
     const draw = () => {
@@ -791,9 +882,10 @@
       $f.querySelector('.bc-info').innerHTML = infoLines(v).map(t => `<span${t === (v.web || '').trim() ? ' class="bc-web"' : ''}>${esc(t)}</span>`).join('');
       $b.className = 'bc bc-back ' + backMode();
       $b.querySelector('.bc-logo').innerHTML = LOGO.replace('fill="#31B1E7"', `fill="${tone === 'white' ? '#31B1E7' : '#fff'}"`);
+      $b.querySelector('.bc-slogan').textContent = sloganLines(v).join('\n');
       el.querySelector('.bc-sw[data-key="field"]').classList.toggle('off', tone === 'white');
     };
-    el.querySelectorAll('.bc-form input').forEach(i => i.addEventListener('input', () => { v[i.name] = i.value; draw(); }));
+    el.querySelectorAll('.bc-form input, .bc-form textarea').forEach(i => i.addEventListener('input', () => { v[i.name] = i.value; draw(); }));
     el.querySelectorAll('.bc-sw button').forEach(b => b.addEventListener('click', e => {
       e.stopPropagation(); const key = b.parentNode.dataset.key;
       if (key === 'front') front = b.dataset.m; else if (key === 'tone') tone = b.dataset.m; else field = b.dataset.m === 'on';
