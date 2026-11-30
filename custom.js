@@ -104,9 +104,12 @@
 .ldl.light a.ldl-a:hover,.ldl.light a.ldl-a:focus-visible{background:rgba(2,8,51,.08)}
 .bc{position:absolute;top:190px;width:600px;height:600px;border-radius:10px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.35)}
 .bc-front{background:#fff;color:#020833}
-.bc-name{position:absolute;left:56px;top:56px;margin:0;font-size:40px;line-height:46px}
-.bc-role{position:absolute;left:56px;top:110px;margin:0;font-size:24px;line-height:30px;color:rgba(2,8,51,.6)}
-.bc-info{position:absolute;left:56px;bottom:50px;margin:0;font-size:22px;line-height:36px}
+.bc-flogo{position:absolute;left:56px;top:56px;width:150px}
+.bc-flogo svg{display:block;width:100%}
+.bc-co{position:absolute;right:56px;top:66px;margin:0;font-size:22px;line-height:28px;color:rgba(2,8,51,.6)}
+.bc-name{position:absolute;left:56px;top:250px;margin:0;font-size:40px;line-height:46px}
+.bc-role{position:absolute;left:56px;top:304px;margin:0;font-size:24px;line-height:30px;color:rgba(2,8,51,.6)}
+.bc-info{position:absolute;left:56px;bottom:50px;margin:0;font-size:26px;line-height:40px}
 .bc-info a,.bc-info span{display:block;color:inherit;text-decoration:none}
 .bc-info .bc-web{color:#31B1E7}
 .bc-back .gen-box{background:transparent}
@@ -225,7 +228,11 @@
         if (frame) return;
         frame = document.createElement('iframe');
         frame.title = opts.title || 'Lepto Visuals Generator'; frame.src = src;
-        frame.addEventListener('load', () => setTimeout(() => frame && frame.classList.add('on'), 250));
+        frame.addEventListener('load', () => {
+          setTimeout(() => frame && frame.classList.add('on'), 250);
+          // freeze: a still picture of the scene. After the scene has drawn, its animation loop stops (same origin).
+          if (opts.freeze) setTimeout(() => { try { frame.contentWindow.requestAnimationFrame = () => 0; } catch (e) {} }, opts.freeze);
+        });
         // after the app is used, give the keys back to the deck (arrows, clicker)
         if (opts.interactive) wrap.addEventListener('mouseleave', () => { if (document.activeElement === frame) { frame.blur(); window.focus(); } });
         wrap.appendChild(frame);
@@ -615,18 +622,18 @@
     return null;
   };
 
-  /* cards — square business cards (Brand in use). Front: name, role and contacts on white.
-     Back: the lambda field from the generator (live scene, its own gradient) and the logo in white. */
+  /* cards — square business cards (Brand in use). Front: the logo and "Lepto AG", the name, the role and the contacts on white.
+     Back: the lambda field from the generator (its own gradient), stopped on one frame, so it is a still picture, and the logo in white. */
   window.DECK_CUSTOM.cards = (el, d) => {
     const o = d.data || {};
     el.classList.add('static');
     el.insertAdjacentHTML('beforeend',
-      `<div class="bc bc-front" style="left:300px"><p class="bc-name">${o.name}</p><p class="bc-role">${o.role}</p>`
+      `<div class="bc bc-front" style="left:300px"><div class="bc-flogo">${LOGO}</div><p class="bc-co">${o.company || 'Lepto AG'}</p><p class="bc-name">${o.name}</p><p class="bc-role">${o.role}</p>`
       + `<p class="bc-info"><span>${o.email}</span><span>${o.phone}</span><span class="bc-web">${o.web}</span></p></div>`
       + `<div class="bc bc-back" style="left:1020px"><div class="bc-logo">${LOGO.replace('fill="#31B1E7"', 'fill="#fff"')}</div></div>`
       + (o.caps || []).map(c => `<p class="still-cap center" style="left:${c.x}px;top:${c.y}px">${c.t}<span>${c.s || ''}</span></p>`).join(''));
     // the scene draws for a 16:9 screen: show it at 1344 x 756 (70 % of the slide), the lambda in the right half, and let the square card crop it
-    return live(el, 'scenes/' + (o.scene || 'lambda') + '.html', [-232, 0, 1344, 756], { parent: el.querySelector('.bc-back'), title: d.title });
+    return live(el, 'scenes/' + (o.scene || 'lambda') + '.html', [-232, 0, 1344, 756], { parent: el.querySelector('.bc-back'), title: d.title, freeze: 1800 });
   };
 
   /* still — a still picture with captions; nothing moves */
