@@ -107,9 +107,9 @@
 .bc-front.dark{background:#020833;color:#fff;box-shadow:0 30px 80px rgba(0,0,0,.35),inset 0 0 0 1px rgba(255,255,255,.08)}
 .bc-flogo{position:absolute;left:56px;top:56px;width:150px}
 .bc-flogo svg,.bc-logo svg{display:block;width:100%}
-.bc-co{position:absolute;right:56px;top:66px;margin:0;font-size:22px;line-height:28px;opacity:.6}
+.bc-co{position:absolute;right:56px;top:64px;margin:0;font-size:26px;line-height:32px;opacity:.6}
 .bc-name{position:absolute;left:56px;top:250px;margin:0;font-size:40px;line-height:46px;white-space:nowrap}
-.bc-role{position:absolute;left:56px;top:304px;margin:0;font-size:24px;line-height:30px;opacity:.6;white-space:nowrap}
+.bc-role{position:absolute;left:56px;top:304px;margin:0;font-size:26px;line-height:32px;opacity:.6;white-space:nowrap}
 .bc-info{position:absolute;left:56px;bottom:50px;margin:0;font-size:26px;line-height:40px}
 .bc-info span{display:block;white-space:nowrap}
 .bc-info .bc-web{color:#31B1E7}
@@ -664,11 +664,11 @@
     return null;
   };
 
-  /* cards — square business cards (Brand in use), 65 x 65 mm. Front: light (white) or dark (deep navy), with the logo,
+  /* cards — square business cards (Brand in use), 50 x 50 mm. Front: light (white) or dark (deep navy), with the logo,
      "Lepto AG", the name, the role and the contacts. Back: the lambda field from the generator (stopped on one frame, a still
      picture) or the logo on the horizon gradient. People type their own details in the fields, and "Download for print"
-     makes a PDF: front and back, 65 x 65 mm plus 3 mm bleed, 600 dpi. The PDF is made in the browser, so it works from file:// too. */
-  const BC = { trim: 65, bleed: 3, dpi: 600 };
+     makes a PDF: front and back, 50 x 50 mm plus 3 mm bleed, 600 dpi. The PDF is made in the browser, so it works from file:// too. */
+  const BC = { trim: 50, bleed: 3, dpi: 600 };
   const BC_FIELDS = [['name', 'Name'], ['role', 'Role'], ['email', 'Email'], ['phone', 'Phone'], ['address', 'Address'], ['web', 'Website']];
   const BC_FRONT = {
     light: { bg: '#ffffff', logo: '#31B1E7', ink: '#020833', soft: 'rgba(2,8,51,.6)', web: '#31B1E7' },
@@ -678,7 +678,7 @@
   const BC_GROUND = 'radial-gradient(1833px 856px at 50% 1071px,#86D2FB 0%,#002042 76%,#000 98.6%)';
   const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   // card layout, in units of the 600-unit card (the same numbers draw the preview and the print file)
-  const BC_L = { pad: 56, logoW: 150, co: { top: 66, fs: 22, lh: 28 }, name: { top: 250, fs: 40, lh: 46 }, role: { top: 304, fs: 24, lh: 30 }, info: { bottom: 50, fs: 26, lh: 40 } };
+  const BC_L = { pad: 56, logoW: 150, co: { top: 64, fs: 26, lh: 32 }, name: { top: 250, fs: 40, lh: 46 }, role: { top: 304, fs: 26, lh: 32 }, info: { bottom: 50, fs: 26, lh: 40 } };
   const infoLines = v => [v.email, v.phone, v.address, v.web].map(t => (t || '').trim()).filter(Boolean);
 
   // print: draw one side on a canvas (600 dpi, with bleed)
@@ -760,7 +760,7 @@
     el.insertAdjacentHTML('beforeend',
       `<form class="bc-form" data-interactive style="left:${X0}px;top:${Y0}px" autocomplete="off">`
       + BC_FIELDS.map(([k, t]) => `<label><span>${t}</span><input name="${k}" value="${esc(v[k] || '')}" spellcheck="false"></label>`).join('')
-      + `<button type="button" class="bc-dl">Download for print<small>PDF · 65 × 65 mm + 3 mm bleed</small></button></form>`
+      + `<button type="button" class="bc-dl">Download for print<small>PDF · ${BC.trim} × ${BC.trim} mm + ${BC.bleed} mm bleed</small></button></form>`
       + `<div class="bc bc-front light" style="left:${FX}px;top:${Y0}px;transform:scale(${K})"><div class="bc-flogo"></div><p class="bc-co">Lepto AG</p>`
       + `<p class="bc-name"></p><p class="bc-role"></p><p class="bc-info"></p></div>`
       + `<div class="bc bc-back field" style="left:${BX}px;top:${Y0}px;transform:scale(${K})"><div class="bc-ground"></div><div class="bc-logo">${LOGO.replace('fill="#31B1E7"', 'fill="#fff"')}</div></div>`
