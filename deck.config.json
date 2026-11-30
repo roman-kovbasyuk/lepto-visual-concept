@@ -288,6 +288,7 @@
           "data": {
             "scene": "lambda",
             "fields": {
+              "company": "Lepto AG",
               "name": "Elena Mavrona, PhD",
               "role": "Co-founder & CEO",
               "email": "elena@lepto.ch",

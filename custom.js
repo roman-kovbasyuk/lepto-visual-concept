@@ -673,7 +673,7 @@
      on the horizon gradient; "Lambda field" adds the lambda field from the generator (stopped on one frame, a still picture). People type their own details in the fields, and "Download for print"
      makes a PDF: front and back, 50 x 50 mm plus 3 mm bleed, 600 dpi. The PDF is made in the browser, so it works from file:// too. */
   const BC = { trim: 50, bleed: 3, dpi: 600 };
-  const BC_FIELDS = [['name', 'Name'], ['role', 'Role'], ['email', 'Email'], ['phone', 'Phone'], ['address', 'Address'], ['web', 'Website']];
+  const BC_FIELDS = [['company', 'Company'], ['name', 'Name'], ['role', 'Role'], ['email', 'Email'], ['phone', 'Phone'], ['address', 'Address'], ['web', 'Website']];
   const BC_FRONT = {
     light: { bg: '#ffffff', logo: '#31B1E7', ink: '#000000', soft: 'rgba(0,0,0,.6)', web: '#000000' },  // type in black, not blue
     dark:  { bg: '#020833', logo: '#31B1E7', ink: '#ffffff', soft: 'rgba(255,255,255,.62)', web: '#ffffff' },
@@ -706,7 +706,7 @@
       g.fillStyle = c.bg; g.fillRect(0, 0, full, full);
       const lw = BC_L.logoW * k, img = await svgImage(LOGO.replace('fill="#31B1E7"', `fill="${c.logo}"`), Math.round(lw), Math.round(lw * 812 / 2000));
       g.drawImage(img, ...at(BC_L.pad, BC_L.pad), lw, lw * 812 / 2000);
-      text('Lepto AG', 600 - BC_L.pad, BC_L.co.top, BC_L.co, c.soft, 'right');
+      text(v.company || '', 600 - BC_L.pad, BC_L.co.top, BC_L.co, c.soft, 'right');
       text(v.name || '', BC_L.pad, BC_L.name.top, BC_L.name, c.ink);
       text(v.role || '', BC_L.pad, BC_L.role.top, BC_L.role, c.soft);
       const lines = infoLines(v), top0 = 600 - BC_L.info.bottom - lines.length * BC_L.info.lh;
@@ -763,27 +763,29 @@
     // or, with "Lambda field" on, the still lambda field with the logo.
     let front = 'light', tone = 'white', field = false;
     const backMode = () => tone === 'white' ? 'white' : field ? 'field' : 'logo';
-    const COMBOS = [['light-white', 'White · White'], ['dark-dark', 'Dark · Dark'], ['light-dark', 'White · Dark'], ['dark-white', 'Dark · White']];
     el.classList.add('static', 'bcard');
-    const K = .8, X0 = 170, Y0 = 250, FX = X0 + 560, BX = FX + 480 + 60;  // form 440 wide, then the two cards (600 units at 80 %)
+    const K = .8, X0 = 170, Y0 = 280, FX = X0 + 560, BX = FX + 480 + 60;  // form 440 wide, then the two cards (600 units at 80 %)
     const sw = (key, opts, cur) => `<div class="bc-sw" data-key="${key}">${opts.map(([m, t]) => `<button type="button" data-m="${m}" aria-pressed="${m === cur}">${t}</button>`).join('')}</div>`;
     el.insertAdjacentHTML('beforeend',
       `<form class="bc-form" data-interactive style="left:${X0}px;top:${Y0}px" autocomplete="off">`
       + BC_FIELDS.map(([k, t]) => `<label><span>${t}</span><input name="${k}" value="${esc(v[k] || '')}" spellcheck="false"></label>`).join('')
       + `</form>`
-      + `<div class="bc bc-front light" style="left:${FX}px;top:${Y0}px;transform:scale(${K})"><div class="bc-flogo"></div><p class="bc-co">Lepto AG</p>`
+      + `<div class="bc bc-front light" style="left:${FX}px;top:${Y0}px;transform:scale(${K})"><div class="bc-flogo"></div><p class="bc-co"></p>`
       + `<p class="bc-name"></p><p class="bc-role"></p><p class="bc-info"></p></div>`
       + `<div class="bc bc-back field" style="left:${BX}px;top:${Y0}px;transform:scale(${K})"><div class="bc-ground"></div><div class="bc-logo">${LOGO.replace('fill="#31B1E7"', 'fill="#fff"')}</div></div>`
-      + `<div class="bc-ctl" data-interactive style="left:${(FX + BX + 480) / 2}px;top:${Y0 + 512}px"><b>Front · Back</b>${sw('combo', COMBOS, 'light-white')}`
+      // a White / Dark switch above each side; the dark back can carry the lambda field
+      + `<div class="bc-ctl" data-interactive style="left:${FX + 240}px;top:${Y0 - 64}px"><b>Front</b>${sw('front', [['light', 'White'], ['dark', 'Dark']], front)}</div>`
+      + `<div class="bc-ctl" data-interactive style="left:${BX + 240}px;top:${Y0 - 64}px"><b>Back</b>${sw('tone', [['white', 'White'], ['dark', 'Dark']], tone)}`
       + `<b>Lambda field</b>${sw('field', [['on', 'On'], ['off', 'Off']], 'off')}</div>`
-      // the print download, centred under the cards
-      + `<button type="button" class="bc-dl" data-interactive style="left:${(FX + BX + 480) / 2}px;top:${Y0 + 584}px">Download for print<small>PDF · ${BC.trim} × ${BC.trim} mm + ${BC.bleed} mm bleed</small></button>`);
+      // the print download (the two sides as selected), centred under the cards
+      + `<button type="button" class="bc-dl" data-interactive style="left:${(FX + BX + 480) / 2}px;top:${Y0 + 512}px">Download for print<small>PDF · ${BC.trim} × ${BC.trim} mm + ${BC.bleed} mm bleed</small></button>`);
     const $f = el.querySelector('.bc-front'), $b = el.querySelector('.bc-back');
     $b.querySelector('.bc-ground').style.background = BC_GROUND;
     const draw = () => {
       const c = BC_FRONT[front];
       $f.className = 'bc bc-front ' + front;
       $f.querySelector('.bc-flogo').innerHTML = LOGO.replace('fill="#31B1E7"', `fill="${c.logo}"`);
+      $f.querySelector('.bc-co').textContent = v.company || '';
       $f.querySelector('.bc-name').textContent = v.name || '';
       $f.querySelector('.bc-role').textContent = v.role || '';
       $f.querySelector('.bc-info').innerHTML = infoLines(v).map(t => `<span${t === (v.web || '').trim() ? ' class="bc-web"' : ''}>${esc(t)}</span>`).join('');
@@ -794,7 +796,7 @@
     el.querySelectorAll('.bc-form input').forEach(i => i.addEventListener('input', () => { v[i.name] = i.value; draw(); }));
     el.querySelectorAll('.bc-sw button').forEach(b => b.addEventListener('click', e => {
       e.stopPropagation(); const key = b.parentNode.dataset.key;
-      if (key === 'combo') [front, tone] = b.dataset.m.split('-'); else field = b.dataset.m === 'on';
+      if (key === 'front') front = b.dataset.m; else if (key === 'tone') tone = b.dataset.m; else field = b.dataset.m === 'on';
       b.parentNode.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); b.blur(); draw();
     }));
     const dl = el.querySelector('.bc-dl');
