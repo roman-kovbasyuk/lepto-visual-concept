@@ -286,26 +286,15 @@
           "title": "Business cards",
           "bg": "#002443",
           "data": {
-            "name": "Elena Mavrona, PhD",
-            "role": "Co-founder &amp; CEO",
-            "email": "elena@lepto.ch",
-            "phone": "+41 00 000 00 00",
-            "web": "lepto.ch",
             "scene": "lambda",
-            "caps": [
-              {
-                "x": 600,
-                "y": 850,
-                "t": "Front",
-                "s": "Name, role and contacts"
-              },
-              {
-                "x": 1320,
-                "y": 850,
-                "t": "Back",
-                "s": "The lambda field and the logo"
-              }
-            ]
+            "fields": {
+              "name": "Elena Mavrona, PhD",
+              "role": "Co-founder & CEO",
+              "email": "elena@lepto.ch",
+              "phone": "+41 00 000 00 00",
+              "address": "Überlandstrasse 129, 8600 Dübendorf",
+              "web": "lepto.ch"
+            }
           }
         }
       ]
@@ -343,6 +332,16 @@
               [
                 "media/pd/thumbs/market.webp",
                 "Market"
+              ]
+            ],
+            "files": [
+              [
+                1215,
+                390,
+                "media/files/Lepto-Deck.pptx",
+                "dark",
+                "Download the pitch deck",
+                "PPT"
               ]
             ]
           }
@@ -651,16 +650,6 @@
             960,
             "#31B1E7",
             "dark"
-          ]
-        ],
-        "files": [
-          [
-            480,
-            870,
-            "media/files/Lepto-Deck.pptx",
-            "light",
-            "Download the pitch deck",
-            "PPT"
           ]
         ]
       }

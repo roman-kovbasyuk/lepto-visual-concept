@@ -102,19 +102,37 @@
 .ldl a.ldl-a{color:inherit;text-decoration:none;padding:12px 24px;border-radius:999px;transition:background .3s}
 .ldl.dark a.ldl-a:hover,.ldl.dark a.ldl-a:focus-visible{background:rgba(255,255,255,.16)}
 .ldl.light a.ldl-a:hover,.ldl.light a.ldl-a:focus-visible{background:rgba(2,8,51,.08)}
-.bc{position:absolute;top:190px;width:600px;height:600px;border-radius:10px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.35)}
-.bc-front{background:#fff;color:#020833}
+.bc{position:absolute;width:600px;height:600px;border-radius:10px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.35);transform-origin:0 0}
+.bc-front.light{background:#fff;color:#020833}
+.bc-front.dark{background:#020833;color:#fff;box-shadow:0 30px 80px rgba(0,0,0,.35),inset 0 0 0 1px rgba(255,255,255,.08)}
 .bc-flogo{position:absolute;left:56px;top:56px;width:150px}
-.bc-flogo svg{display:block;width:100%}
-.bc-co{position:absolute;right:56px;top:66px;margin:0;font-size:22px;line-height:28px;color:rgba(2,8,51,.6)}
-.bc-name{position:absolute;left:56px;top:250px;margin:0;font-size:40px;line-height:46px}
-.bc-role{position:absolute;left:56px;top:304px;margin:0;font-size:24px;line-height:30px;color:rgba(2,8,51,.6)}
+.bc-flogo svg,.bc-logo svg{display:block;width:100%}
+.bc-co{position:absolute;right:56px;top:66px;margin:0;font-size:22px;line-height:28px;opacity:.6}
+.bc-name{position:absolute;left:56px;top:250px;margin:0;font-size:40px;line-height:46px;white-space:nowrap}
+.bc-role{position:absolute;left:56px;top:304px;margin:0;font-size:24px;line-height:30px;opacity:.6;white-space:nowrap}
 .bc-info{position:absolute;left:56px;bottom:50px;margin:0;font-size:26px;line-height:40px}
-.bc-info a,.bc-info span{display:block;color:inherit;text-decoration:none}
+.bc-info span{display:block;white-space:nowrap}
 .bc-info .bc-web{color:#31B1E7}
 .bc-back .gen-box{background:transparent}
-.bc-logo{position:absolute;left:56px;bottom:56px;width:180px;z-index:3}
-.bc-logo svg{display:block;width:100%}
+.bc-ground{position:absolute;inset:0;opacity:0;transition:opacity .5s}
+.bc-back.logo .bc-ground{opacity:1;z-index:2}
+.bc-logo{position:absolute;left:56px;bottom:56px;width:180px;z-index:3;transition:all .5s cubic-bezier(.2,.7,.2,1)}
+.bc-back.logo .bc-logo{left:150px;bottom:calc(300px - 60.9px);width:300px}
+.bc-form{position:absolute;width:440px;margin:0;display:flex;flex-direction:column;gap:14px;z-index:5}
+.bc-form label{display:flex;flex-direction:column;gap:4px}
+.bc-form label span{font-size:15px;line-height:18px;letter-spacing:1.8px;text-transform:uppercase;color:#86D2FB}
+.bc-form input{all:unset;font-size:22px;line-height:30px;color:#fff;padding:6px 0 8px;border-bottom:1px solid rgba(255,255,255,.22);cursor:text}
+.bc-form input:focus{border-bottom-color:#86D2FB}
+.bc-dl{all:unset;cursor:pointer;margin-top:18px;align-self:flex-start;padding:14px 28px;border-radius:999px;background:#86D2FB;color:#000;font-size:20px;line-height:24px;text-align:left;transition:background .3s}
+.bc-dl small{display:block;font-size:14px;line-height:18px;opacity:.6;margin-top:2px}
+.bc-dl:hover,.bc-dl:focus-visible{background:#b3e3fd}
+.bc-dl.busy{opacity:.6;cursor:progress}
+.bc-ctl{position:absolute;translate:-50% 0;display:flex;align-items:center;gap:16px;z-index:5;white-space:nowrap}
+.bc-ctl b{font-weight:400;font-size:20px;color:rgba(255,255,255,.62)}
+.bc-sw{display:flex;gap:4px;padding:4px;border-radius:999px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)}
+.bc-sw button{all:unset;cursor:pointer;padding:10px 22px;border-radius:999px;font-size:18px;line-height:22px;color:rgba(255,255,255,.74);transition:background .3s,color .3s}
+.bc-sw button:hover{color:#fff}
+.bc-sw button[aria-pressed="true"]{background:#86D2FB;color:#000}
 .sec-thumb{position:absolute;top:540px;margin:0}
 .sec-thumb img{display:block;width:100%;border-radius:6px;box-shadow:0 0 0 1px rgba(255,255,255,.14)}
 .sec-thumb figcaption{margin-top:14px;font:400 20px/1.3 Arial,sans-serif;color:rgba(255,255,255,.62)}
@@ -231,7 +249,30 @@
         frame.addEventListener('load', () => {
           setTimeout(() => frame && frame.classList.add('on'), 250);
           // freeze: a still picture of the scene. After the scene has drawn, its animation loop stops (same origin).
-          if (opts.freeze) setTimeout(() => { try { frame.contentWindow.requestAnimationFrame = () => 0; } catch (e) {} }, opts.freeze);
+          if (opts.freeze) setTimeout(() => {
+            try {
+              const w = frame.contentWindow; let next = null;
+              w.requestAnimationFrame = cb => { next = cb; return 0; };  // the loop stops; keep its next frame for a copy
+              // a copy of the still frame: WebGL keeps no picture after it shows a frame, so draw one more frame and copy it at once
+              wrap._still = () => {
+                const c = frame.contentDocument.querySelector('canvas'); if (!c) return null;
+                if (next) { const cb = next; next = null; cb(w.performance.now()); }
+                const out = document.createElement('canvas'); out.width = c.width; out.height = c.height;
+                const g = out.getContext('2d'), stage = c.closest('#stage') || frame.contentDocument.querySelector('#stage') || frame.contentDocument.body;
+                g.fillStyle = w.getComputedStyle(frame.contentDocument.body).backgroundColor || '#000'; g.fillRect(0, 0, out.width, out.height);
+                // the scene's gradient is a CSS background of its stage: radial-gradient(rx% ry% at cx% cy%, colour stop%, …)
+                const m = (w.getComputedStyle(stage).backgroundImage || '').match(/radial-gradient\(([\d.]+)% ([\d.]+)% at ([\d.]+)% ([\d.]+)%,(.*)\)$/);
+                if (m) {
+                  const [rx, ry, cx, cy] = m.slice(1, 5).map(Number), W = out.width, H = out.height;
+                  g.save(); g.translate(cx / 100 * W, cy / 100 * H); g.scale(1, (ry / 100 * H) / (rx / 100 * W));
+                  const gr = g.createRadialGradient(0, 0, 0, 0, 0, rx / 100 * W);
+                  for (const st of m[5].matchAll(/(rgba?\([^)]+\)) ([\d.]+)%/g)) gr.addColorStop(Math.min(1, +st[2] / 100), st[1]);
+                  g.fillStyle = gr; g.fillRect(-4 * W, -4 * H, 8 * W, 8 * H); g.restore();
+                }
+                g.drawImage(c, 0, 0); return out;
+              };
+            } catch (e) {}
+          }, opts.freeze);
         });
         // after the app is used, give the keys back to the deck (arrows, clicker)
         if (opts.interactive) wrap.addEventListener('mouseleave', () => { if (document.activeElement === frame) { frame.blur(); window.focus(); } });
@@ -513,7 +554,8 @@
       + `<p class="sec-head rv" style="--d:.15s">${o.head || ''}</p>`
       + `<p class="sec-lead rv" style="--d:.25s">${o.lead || ''}</p>`
       + (o.thumbs || []).map((t, i) => `<figure class="sec-thumb rv" style="--d:${(.35 + i * .08).toFixed(2)}s;left:${(120 + i * (W + 24)).toFixed(1)}px;width:${W.toFixed(1)}px"><img src="${t[0]}" alt=""><figcaption>${t[1]}</figcaption></figure>`).join('')
-      + '<p class="sec-foot">Lepto · Visual identity</p>');
+      + '<p class="sec-foot">Lepto · Visual identity</p>'
+      + (o.files || []).map(f => filePill(...f)).join(''));  // file downloads, e.g. the pitch deck as PPT
     return null;
   };
 
@@ -622,18 +664,139 @@
     return null;
   };
 
-  /* cards — square business cards (Brand in use). Front: the logo and "Lepto AG", the name, the role and the contacts on white.
-     Back: the lambda field from the generator (its own gradient), stopped on one frame, so it is a still picture, and the logo in white. */
+  /* cards — square business cards (Brand in use), 65 x 65 mm. Front: light (white) or dark (deep navy), with the logo,
+     "Lepto AG", the name, the role and the contacts. Back: the lambda field from the generator (stopped on one frame, a still
+     picture) or the logo on the horizon gradient. People type their own details in the fields, and "Download for print"
+     makes a PDF: front and back, 65 x 65 mm plus 3 mm bleed, 600 dpi. The PDF is made in the browser, so it works from file:// too. */
+  const BC = { trim: 65, bleed: 3, dpi: 600 };
+  const BC_FIELDS = [['name', 'Name'], ['role', 'Role'], ['email', 'Email'], ['phone', 'Phone'], ['address', 'Address'], ['web', 'Website']];
+  const BC_FRONT = {
+    light: { bg: '#ffffff', logo: '#31B1E7', ink: '#020833', soft: 'rgba(2,8,51,.6)', web: '#31B1E7' },
+    dark:  { bg: '#020833', logo: '#31B1E7', ink: '#ffffff', soft: 'rgba(255,255,255,.62)', web: '#31B1E7' },
+  };
+  // the horizon gradient on a square card (600 units): the glow at the bottom edge
+  const BC_GROUND = 'radial-gradient(1833px 856px at 50% 1071px,#86D2FB 0%,#002042 76%,#000 98.6%)';
+  const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  // card layout, in units of the 600-unit card (the same numbers draw the preview and the print file)
+  const BC_L = { pad: 56, logoW: 150, co: { top: 66, fs: 22, lh: 28 }, name: { top: 250, fs: 40, lh: 46 }, role: { top: 304, fs: 24, lh: 30 }, info: { bottom: 50, fs: 26, lh: 40 } };
+  const infoLines = v => [v.email, v.phone, v.address, v.web].map(t => (t || '').trim()).filter(Boolean);
+
+  // print: draw one side on a canvas (600 dpi, with bleed)
+  const svgImage = (svg, w, h) => new Promise((res, rej) => {
+    const img = new Image(); img.onload = () => res(img); img.onerror = rej;
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg.replace(' data-logo="1"', '').replace('viewBox=', `width="${w}" height="${h}" viewBox=`));
+  });
+  async function bcSide(side, v, front, back, sceneCanvas) {
+    const px = mm => Math.round(mm / 25.4 * BC.dpi);
+    const full = px(BC.trim + 2 * BC.bleed), b = px(BC.bleed), k = px(BC.trim) / 600;
+    const cv = document.createElement('canvas'); cv.width = cv.height = full;
+    const g = cv.getContext('2d');
+    const at = (x, y) => [b + x * k, b + y * k];
+    const text = (t, x, top, st, color, align = 'left') => {   // CSS line box -> canvas baseline (Arial ascent .905, descent .212)
+      g.font = `${st.fs * k}px Arial, Helvetica, sans-serif`; g.fillStyle = color; g.textAlign = align; g.textBaseline = 'alphabetic';
+      const base = top + (st.lh - 1.117 * st.fs) / 2 + .905 * st.fs;
+      g.fillText(t, ...at(x, base));
+    };
+    if (side === 'front') {
+      const c = BC_FRONT[front];
+      g.fillStyle = c.bg; g.fillRect(0, 0, full, full);
+      const lw = BC_L.logoW * k, img = await svgImage(LOGO.replace('fill="#31B1E7"', `fill="${c.logo}"`), Math.round(lw), Math.round(lw * 812 / 2000));
+      g.drawImage(img, ...at(BC_L.pad, BC_L.pad), lw, lw * 812 / 2000);
+      text('Lepto AG', 600 - BC_L.pad, BC_L.co.top, BC_L.co, c.soft, 'right');
+      text(v.name || '', BC_L.pad, BC_L.name.top, BC_L.name, c.ink);
+      text(v.role || '', BC_L.pad, BC_L.role.top, BC_L.role, c.soft);
+      const lines = infoLines(v), top0 = 600 - BC_L.info.bottom - lines.length * BC_L.info.lh;
+      lines.forEach((t, i) => text(t, BC_L.pad, top0 + i * BC_L.info.lh, BC_L.info, t === (v.web || '').trim() ? c.web : c.ink));
+    } else {
+      if (back === 'field' && sceneCanvas) {
+        // the card shows the scene region x 232..832, y 0..600 (scene drawn at 1344 x 756); the bleed takes a little more around it
+        const r = sceneCanvas.width / 1344, e = BC.bleed / BC.trim * 600;
+        g.fillStyle = '#000'; g.fillRect(0, 0, full, full);
+        g.drawImage(sceneCanvas, (232 - e) * r, 0, (600 + 2 * e) * r, (600 + 2 * e) * r, 0, 0, full, full);
+      } else {
+        g.save(); g.fillStyle = '#000'; g.fillRect(0, 0, full, full);
+        const [cx, cy] = at(300, 1071), rx = 1833 * k, ry = 856 * k;
+        g.translate(cx, cy); g.scale(1, ry / rx);
+        const gr = g.createRadialGradient(0, 0, 0, 0, 0, rx);
+        gr.addColorStop(0, '#86D2FB'); gr.addColorStop(.76, '#002042'); gr.addColorStop(.986, '#000');
+        g.fillStyle = gr; g.fillRect(-rx, -rx, 2 * rx, 2 * rx); g.restore();
+      }
+      const field = back === 'field', lw = (field ? 180 : 300) * k, lh = lw * 812 / 2000;
+      const img = await svgImage(LOGO.replace('fill="#31B1E7"', 'fill="#fff"'), Math.round(lw), Math.round(lh));
+      const [x, y] = field ? at(BC_L.pad, 600 - BC_L.pad - 180 * 812 / 2000) : at(300 - 150, 300 - 150 * 812 / 2000);
+      g.drawImage(img, x, y, lw, lh);
+    }
+    return cv;
+  }
+  // a small PDF writer: one full-page JPEG per page, with TrimBox and BleedBox
+  async function bcPdf(canvases) {
+    const pt = mm => +(mm / 25.4 * 72).toFixed(3), W = pt(BC.trim + 2 * BC.bleed), B = pt(BC.bleed), T = pt(BC.trim + BC.bleed);
+    const jpgs = await Promise.all(canvases.map(cv => new Promise(r => cv.toBlob(bl => bl.arrayBuffer().then(a => r(new Uint8Array(a))), 'image/jpeg', .95))));
+    const enc = new TextEncoder(), parts = [], offs = []; let len = 0;
+    const put = x => { const u = typeof x === 'string' ? enc.encode(x) : x; parts.push(u); len += u.length; };
+    const obj = (n, body) => { offs[n] = len; put(`${n} 0 obj\n`); body(); put('\nendobj\n'); };
+    put('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+    const kids = canvases.map((_, i) => `${3 + i * 3} 0 R`).join(' ');
+    obj(1, () => put('<< /Type /Catalog /Pages 2 0 R >>'));
+    obj(2, () => put(`<< /Type /Pages /Kids [${kids}] /Count ${canvases.length} >>`));
+    canvases.forEach((cv, i) => {
+      const n = 3 + i * 3, content = `q ${W} 0 0 ${W} 0 0 cm /Im0 Do Q`;
+      obj(n, () => put(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${W}] /BleedBox [0 0 ${W} ${W}] /TrimBox [${B} ${B} ${T} ${T}] /Resources << /XObject << /Im0 ${n + 2} 0 R >> >> /Contents ${n + 1} 0 R >>`));
+      obj(n + 1, () => put(`<< /Length ${content.length} >>\nstream\n${content}\nendstream`));
+      obj(n + 2, () => { put(`<< /Type /XObject /Subtype /Image /Width ${cv.width} /Height ${cv.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpgs[i].length} >>\nstream\n`); put(jpgs[i]); put('\nendstream'); });
+    });
+    const size = 3 + canvases.length * 3, xref = len;
+    put(`xref\n0 ${size}\n0000000000 65535 f \n` + offs.slice(1).map(o => String(o).padStart(10, '0') + ' 00000 n \n').join(''));
+    put(`trailer\n<< /Size ${size} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
+    return new Blob(parts, { type: 'application/pdf' });
+  }
+
   window.DECK_CUSTOM.cards = (el, d) => {
-    const o = d.data || {};
-    el.classList.add('static');
+    const o = d.data || {}, v = Object.assign({}, o.fields || {});
+    let front = 'light', back = 'field';
+    el.classList.add('static', 'bcard');
+    const K = .8, X0 = 170, Y0 = 250, FX = X0 + 560, BX = FX + 480 + 60;  // form 440 wide, then the two cards (600 units at 80 %)
+    const sw = (key, opts, cur) => `<div class="bc-sw" data-key="${key}">${opts.map(([m, t]) => `<button type="button" data-m="${m}" aria-pressed="${m === cur}">${t}</button>`).join('')}</div>`;
     el.insertAdjacentHTML('beforeend',
-      `<div class="bc bc-front" style="left:300px"><div class="bc-flogo">${LOGO}</div><p class="bc-co">${o.company || 'Lepto AG'}</p><p class="bc-name">${o.name}</p><p class="bc-role">${o.role}</p>`
-      + `<p class="bc-info"><span>${o.email}</span><span>${o.phone}</span><span class="bc-web">${o.web}</span></p></div>`
-      + `<div class="bc bc-back" style="left:1020px"><div class="bc-logo">${LOGO.replace('fill="#31B1E7"', 'fill="#fff"')}</div></div>`
-      + (o.caps || []).map(c => `<p class="still-cap center" style="left:${c.x}px;top:${c.y}px">${c.t}<span>${c.s || ''}</span></p>`).join(''));
-    // the scene draws for a 16:9 screen: show it at 1344 x 756 (70 % of the slide), the lambda in the right half, and let the square card crop it
-    return live(el, 'scenes/' + (o.scene || 'lambda') + '.html', [-232, 0, 1344, 756], { parent: el.querySelector('.bc-back'), title: d.title, freeze: 1800 });
+      `<form class="bc-form" data-interactive style="left:${X0}px;top:${Y0}px" autocomplete="off">`
+      + BC_FIELDS.map(([k, t]) => `<label><span>${t}</span><input name="${k}" value="${esc(v[k] || '')}" spellcheck="false"></label>`).join('')
+      + `<button type="button" class="bc-dl">Download for print<small>PDF · 65 × 65 mm + 3 mm bleed</small></button></form>`
+      + `<div class="bc bc-front light" style="left:${FX}px;top:${Y0}px;transform:scale(${K})"><div class="bc-flogo"></div><p class="bc-co">Lepto AG</p>`
+      + `<p class="bc-name"></p><p class="bc-role"></p><p class="bc-info"></p></div>`
+      + `<div class="bc bc-back field" style="left:${BX}px;top:${Y0}px;transform:scale(${K})"><div class="bc-ground"></div><div class="bc-logo">${LOGO.replace('fill="#31B1E7"', 'fill="#fff"')}</div></div>`
+      + `<div class="bc-ctl" data-interactive style="left:${FX + 240}px;top:${Y0 + 512}px"><b>Front</b>${sw('front', [['light', 'Light'], ['dark', 'Dark']], front)}</div>`
+      + `<div class="bc-ctl" data-interactive style="left:${BX + 240}px;top:${Y0 + 512}px"><b>Back</b>${sw('back', [['field', 'Lambda field'], ['logo', 'Logo']], back)}</div>`);
+    const $f = el.querySelector('.bc-front'), $b = el.querySelector('.bc-back');
+    $b.querySelector('.bc-ground').style.background = BC_GROUND;
+    const draw = () => {
+      const c = BC_FRONT[front];
+      $f.className = 'bc bc-front ' + front;
+      $f.querySelector('.bc-flogo').innerHTML = LOGO.replace('fill="#31B1E7"', `fill="${c.logo}"`);
+      $f.querySelector('.bc-name').textContent = v.name || '';
+      $f.querySelector('.bc-role').textContent = v.role || '';
+      $f.querySelector('.bc-info').innerHTML = infoLines(v).map(t => `<span${t === (v.web || '').trim() ? ' class="bc-web"' : ''}>${esc(t)}</span>`).join('');
+      $b.className = 'bc bc-back ' + back;
+    };
+    el.querySelectorAll('.bc-form input').forEach(i => i.addEventListener('input', () => { v[i.name] = i.value; draw(); }));
+    el.querySelectorAll('.bc-sw button').forEach(b => b.addEventListener('click', e => {
+      e.stopPropagation(); const key = b.parentNode.dataset.key;
+      if (key === 'front') front = b.dataset.m; else back = b.dataset.m;
+      b.parentNode.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); b.blur(); draw();
+    }));
+    const dl = el.querySelector('.bc-dl');
+    dl.addEventListener('click', async e => {
+      e.stopPropagation(); dl.disabled = true; dl.classList.add('busy');
+      try {
+        const box = $b.querySelector('.gen-box'), sc = back === 'field' && box && box._still ? box._still() : null;  // a 2D copy of the still scene
+        const pages = [await bcSide('front', v, front, back), await bcSide('back', v, front, back, sc)];
+        const name = ((v.name || 'card').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'card');
+        save(await bcPdf(pages), `lepto-business-card-${name}.pdf`);
+      } catch (err) { console.error('business card PDF', err); }
+      dl.disabled = false; dl.classList.remove('busy'); dl.blur();
+    });
+    draw();
+    // the scene draws for a 16:9 screen: show it at 1344 x 756 (70 % of the slide), the lambda in the right half; the card crops it
+    return live(el, 'scenes/' + (o.scene || 'lambda') + '.html', [-232, 0, 1344, 756], { parent: $b, title: d.title, freeze: 1800 });
   };
 
   /* still — a still picture with captions; nothing moves */
