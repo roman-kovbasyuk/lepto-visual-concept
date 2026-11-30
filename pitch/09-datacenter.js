@@ -1,4 +1,4 @@
-/* 09 Data center links — Figma 452:802. The racks and the four devices are renders (media/pd/09);
+/* 09 Data center links — Figma 452:802. The racks and the four devices are renders (media/pd/09; the devices from the PowerPoint);
    the beams (SVG), the rack labels and the texts are live. */
 (function () {
   const K = window.PDK;
@@ -69,10 +69,11 @@
       + K.img('media/pd/09/tick.svg', 624.47, 508.873, 1.38733, 36.9955, .5)
       + K.img('media/pd/09/tick.svg', 857.736, 508.873, 1.38733, 36.9955, .55)
       + K.img('media/pd/09/tick.svg', 1100.799, 508.873, 1.38733, 36.9955, .6)
-      + K.img('media/pd/09/device.png', 569, 553.955, 125, 165, .4, 'object-fit:cover')
-      + K.img('media/pd/09/device.png', 794, 550.955, 129, 171, .45, 'object-fit:cover')
-      + K.img('media/pd/09/device.png', 1038, 549.955, 130, 173, .5, 'object-fit:cover')
-      + K.img('media/pd/09/device.png', 1274.176, 479.955, 98.739, 130.814, .55, 'object-fit:cover')
+      // the devices face the viewer (PowerPoint version of 26 Nov 2026)
+      + K.img('media/pd/09/device-front.webp', 502.58, 515.12, 226.9, 233.56, .4)
+      + K.img('media/pd/09/device-front.webp', 737.33, 515.12, 226.9, 233.56, .45)
+      + K.img('media/pd/09/device-front.webp', 980.35, 515.12, 226.9, 233.56, .5)
+      + K.img('media/pd/09/device-front.webp', 1197.33, 438.55, 202.28, 208.22, .55)
       + K.t(80, 1030.13, GREY, 'Lepto AG · Powering 6G communication in space and on Earth.', .5)
       + K.t(1828.88, 1030.17, GREY, '9', .5),
   });

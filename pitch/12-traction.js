@@ -1,8 +1,9 @@
-/* 12 Market expectation — Figma 452:998. The "> 25" figure, the partner list, a quote and a live stacked area chart (2026–2030). */
+/* 12 Market expectation — Figma 452:998, with the PowerPoint changes of 26 Nov 2026. The ">25" figure, the partner list, a quote and a live stacked area chart (2026–2030). */
 (function () {
   const K = window.PDK;
-  // the chart frame: x 1066 to 1626 (560 px), the zero line at y 849.85, 180 px for each 1'000
-  const X0 = 1065.98, Y0 = 849.85;
+  // the chart frame: x 1066 to 1626 (560 px), the zero line at y 918.7, 200.24 px for each 1'000
+  // (the PowerPoint stretched the Figma chart vertically by SY; the Figma paths keep their units and get scale(1, SY))
+  const X0 = 1065.98, Y0 = 918.7, SY = 600.7 / 540;
   // the series from the bottom up: [legend label, fill, fill opacity, Figma path, y of the path start (the 2026 point)]
   // The paths are the Figma vectors 452:1027 … 452:1034; each band has a 0.35 black outline.
   const S = [
@@ -21,35 +22,35 @@
 
   window.PD.traction = () => {
     // the grid lines at 0, 1'000, 2'000, 3'000 and the stacked bands
-    let svg = [849.85, 669.82, 489.78, 309.85].map((y, i) => `<path d="M${X0} ${y}H${X0 + 560.06}" fill="none" stroke="#fff" stroke-opacity="${i ? .1 : .3}"/>`).join('');
+    let svg = [918.7, 718.45, 518.21, 318].map((y, i) => `<path d="M${X0} ${y}H${X0 + 560.06}" fill="none" stroke="#fff" stroke-opacity="${i ? .1 : .3}"/>`).join('');
     svg += '<g class="rv" style="--d:.5s">' + S.map(([, c, o, d, y0, x0 = 0.0559, outline]) => {
-      const tf = `translate(${(X0 - x0 + 0.0559).toFixed(3)} ${(Y0 - y0).toFixed(3)})`;
+      const tf = `translate(${(X0 - x0 + 0.0559).toFixed(3)} ${(Y0 - y0 * SY).toFixed(3)}) scale(1 ${SY.toFixed(5)})`;
       return outline
-        ? `<g transform="${tf}"><path d="${d}" fill="${c}"${o < 1 ? ` fill-opacity="${o}"` : ''}/><path d="${outline}" fill="none" stroke="#000" stroke-opacity=".35"/></g>`
-        : `<path transform="${tf}" d="${d}" fill="${c}" stroke="#000" stroke-opacity=".35"/>`;
+        ? `<g transform="${tf}"><path d="${d}" fill="${c}"${o < 1 ? ` fill-opacity="${o}"` : ''}/><path d="${outline}" fill="none" stroke="#000" stroke-opacity=".35" vector-effect="non-scaling-stroke"/></g>`
+        : `<path transform="${tf}" d="${d}" fill="${c}" stroke="#000" stroke-opacity=".35" vector-effect="non-scaling-stroke"/>`;
     }).join('') + '</g>';
     // the axis labels: values right-aligned at x 1051.97, years centred on their Figma boxes
-    const yl = [['0', 831.8], ['1’000', 651.78], ['2’000', 471.85], ['3’000', 291.82]].map(([t, y]) => K.t(951.97, y, `width:100px;text-align:right;${AX}`, t, .45)).join('');
-    const xl = [['2026', 1121.95], ['2027', 1233.98], ['2028', 1346.02], ['2029', 1457.99], ['2030', 1569.98]].map(([t, x]) => K.t(x - 50, 860.87, `width:100px;text-align:center;font-size:25px;line-height:30px;color:rgba(255,255,255,.6)`, t, .45)).join('');
+    const yl = [['0', 899], ['1’000', 698.8], ['2’000', 498.5], ['3’000', 298.3]].map(([t, y]) => K.t(951.97, y, `width:100px;text-align:right;${AX}`, t, .45)).join('');
+    const xl = [['2026', 1121.95], ['2027', 1233.98], ['2028', 1346.02], ['2029', 1457.99], ['2030', 1569.98]].map(([t, x]) => K.t(x - 50, 944.6, `width:100px;text-align:center;font-size:25px;line-height:30px;color:rgba(255,255,255,.6)`, t, .45)).join('');
     const legend = S.slice().reverse().map(([t], i) => {
-      const y = 301.17 + i * 54.594;
+      const y = 498.5 + i * 54.594;
       return `<div class="rv" style="--d:${(.55 + i * .04).toFixed(2)}s;--o:${KEY[i][1]};position:absolute;left:1666px;top:${(y + 22.66).toFixed(2)}px;width:16px;height:16px;border-radius:3px;background:${KEY[i][0]}"></div>`
         + K.t(1694, y, 'font-size:28px;line-height:54.6px;color:rgba(255,255,255,.85)', t, .55 + i * .04);
     }).join('');
     return {
       html: K.logo() + K.h1('Market expectation')
-        + K.t(79, 281, 'font-size:120px;line-height:120px;letter-spacing:-4.8px;color:#31b1e7', '&gt; 25', .25)
-        + K.t(346, 298, 'width:587px;font-size:35px;line-height:45.5px;color:rgba(255,255,255,.62)', 'Lepto devices are in use at<br>world-leading THz research groups', .3)
-        + K.t(79, 442, 'width:694px;font-size:32px;line-height:49.6px;color:rgba(255,255,255,.85)', '<b>PSI </b>- Centre for Photon Science<br><b>ETH</b> - Quantum Optoelectronics<br>Max Planck Institut für Kernphysik<br>CNRS', .35)
-        + K.t(79, 775, 'width:694px;white-space:normal;font-style:italic;font-size:31px;line-height:40.3px;letter-spacing:-0.31px', '“Your highly selective narrowband THz filters were instrumental in adapting our THz source for applications in quantum information.”', .5)
+        + K.t(79, 271.1, 'font-size:173px;line-height:120px;letter-spacing:-4.8px;color:#31b1e7', '&gt;25', .25)
+        + K.t(384.6, 269.1, 'width:470px;font-size:28px;line-height:33.7px;color:#fff', 'Lepto devices are in use at<br>world-leading THz research groups', .3)
+        + K.t(79, 442, 'width:697.6px;font-size:28px;line-height:49.6px;color:rgba(255,255,255,.85)', '<b>PSI </b>- Centre for Photon Science<br><b>ETH</b> - Quantum Optoelectronics<br>Max Planck Institut für Kernphysik<br>CNRS', .35)
+        + K.t(79, 775, 'width:697.6px;white-space:normal;font-style:italic;font-size:28px;line-height:40.3px;letter-spacing:-0.31px', '“Your highly selective narrowband THz filters were instrumental in adapting our THz source for applications in quantum information.”', .5)
         + K.t(79, 932.37, 'font-size:28px;line-height:28px;color:#86d2fb', 'Prof. Steven Johnson, PSI', .55)
         // the chart
         + K.t(1066, 232, 'font-size:20px;line-height:24px;letter-spacing:1.6px;color:rgba(255,255,255,.5)', 'SALES NUMBERS', .4)
         + `<svg class="rv" style="--d:.4s;position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:visible" viewBox="0 0 1920 1080">${svg}</svg>`
         + yl + xl
-        // the rotated axis title: its Figma box is x 932.93 to 960, y 468.29 to 691.31
-        + `<div class="rv" style="--d:.45s;position:absolute;left:932.93px;top:468.29px;width:27.07px;height:223.02px;display:flex;align-items:center;justify-content:center"><p class="pd-t" style="position:static;flex:none;transform:rotate(-90deg);font-size:22px;line-height:27px;color:rgba(255,255,255,.45)">COMPONENTS SOLD</p></div>`
-        + K.t(1296.02, 901.8, 'width:100px;text-align:center;font-size:22px;line-height:27px;color:rgba(255,255,255,.45)', 'YEAR', .45)
+        // the rotated axis title: its box is x 933 to 963.6, y 490.9 to 739
+        + `<div class="rv" style="--d:.45s;position:absolute;left:933px;top:490.9px;width:30.6px;height:248.1px;display:flex;align-items:center;justify-content:center"><p class="pd-t" style="position:static;flex:none;transform:rotate(-90deg);font-size:22px;line-height:27px;color:rgba(255,255,255,.45)">COMPONENTS SOLD</p></div>`
+        + K.t(1297.8, 986.5, 'width:100px;text-align:center;font-size:22px;line-height:27px;color:rgba(255,255,255,.45)', 'YEAR', .45)
         + legend
         + K.foot('12').replace(/class="pd-t pd-(foot|pg) rv" style="/g, '$&top:1030.17px;'),
     };

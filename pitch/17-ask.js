@@ -29,8 +29,8 @@
       + ct(1193, 742, 77, 'font-size:31px;line-height:38px', '2028', .65)
       // the partners
       + `<div class="rv" style="--d:.7s;position:absolute;left:80px;top:870px;width:1760px;height:1px;background:rgba(255,255,255,.14)"></div>`
-      + K.img('media/pd/17/empa-spin-off.png', 80, 927, 383, 72, .75)
-      + K.img('media/pd/17/esa-bic-switzerland.png', 725, 925, 555, 76, .8)
+      + K.img('media/pd/17/empa-spin-off.png', 80, 924.8, 251.9, 47.36, .75)
+      + K.img('media/pd/17/esa-bic-switzerland.png', 482.8, 929, 314.8, 43.11, .8)
       + K.t(1817.75, 1030.17, 'font-size:20px;line-height:20px;color:rgba(255,255,255,.4)', '17', .5),
   });
 })();

@@ -179,3 +179,17 @@ The bigger the type, the tighter the lines. Copy these values to the Figma text 
   - C5 and aperture: a soft black corner (a radial gradient from the top left) behind the heading, because the glyph field fills the frame.
 - Typefaces (slide 12): the character set is twice the Figma size (52 px). The caption moves to y 926.
 - The overview grid now uses pictures in `media/thumbs/`, made with the scenes running (`tools/thumbs.cjs`). These pictures do not change automatically: after a slide changes, run the tool again.
+
+## Pitch slides updated from the PowerPoint "Lepto Deck.pptx" (2026-11-30)
+
+The PowerPoint of 26 Nov 2026 is the latest version of the pitch. Copy these changes to the "Lepto Pitch / NN" frames on Figma page 9 (452:524):
+
+- 02 Choose your lane: "GHz" outline at (149, 812), 204 × 79; "THz" outline at (1028, 821), 173 × 70.
+- 04 THz for Space: the three list rows move up 177.6 px (rows at y 458, 590, 722).
+- 06 Lepto's Solution: "Design through production in our hands!" in one line at (1068.6, 977.6).
+- 09 Data center: the four devices face the viewer (render from the PowerPoint, turned upside down so the stem is at the top),
+  boxes (502.6, 515.1), (737.3, 515.1), (980.4, 515.1) at 226.9 × 233.6 and (1197.3, 438.5) at 202.3 × 208.2.
+- 12 Market expectation: ">25" at 173 px (no space); "Lepto devices are in use at / world-leading THz research groups" white 28 px at (384.6, 269.1);
+  partner list and quote at 28 px; the chart is 1.112 times taller (grid y 318 to 918.7), legend from y 498.5, years at y 944.6, "YEAR" at y 986.5.
+- 17 The ask: Empa logo 251.9 × 47.4 at (80, 924.8); ESA BIC logo 314.8 × 43.1 at (482.8, 929).
+- The download copy media/files/Lepto-Deck.pptx has the slide 2 screen recording at 1938 × 1080 (the original is 3966 × 2210), so that the file is smaller than 25 MiB for Cloudflare.

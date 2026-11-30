@@ -7,7 +7,7 @@
   window.PD.solution = () => ({
     html: K.img('media/pd/06/devices-photo.webp', 976, 0, 944, 1080, .05, 'object-fit:cover')
       + K.t(80, 234.1, BODY + ';color:#31b1e7', 'Lepto designs and manufactures\nultra-thin film THz components:', .25)
-      + K.t(1389, 926, BODY + ';width:465.91px;white-space:normal;color:#010101', 'Design through production in our hands!', .55)
+      + K.t(1068.6, 977.6, BODY + ';color:#010101', 'Design through production in our hands!', .55)
       + K.logo()
       + K.h1('Lepto’s Solution')
       // three rows: an icon and a text

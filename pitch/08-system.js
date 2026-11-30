@@ -20,7 +20,7 @@
   window.PD.system = () => ({
     ground: GROUND,
     html: `<div class="pd-img rv rv--bg" style="--d:0s;left:0;top:8.166px;width:1920px;height:1071.834px;overflow:hidden">`
-      + `<img class="pd-img" style="left:0;top:0;width:1920px;height:1071.834px;object-fit:cover" src="media/pd/08/thz-link.webp" alt="" draggable="false">`
+      + `<img class="pd-img" style="left:0;top:0;width:1920px;height:1080px;object-fit:cover" src="media/pd/08/thz-link.webp" alt="" draggable="false">`
       + `<div style="position:absolute;left:0;top:0;width:1920px;height:1071.834px;background:${GLOW};opacity:.92"></div></div>`
       + end(1525.14, 125, 165.1, 'RECEIVER', '(ANTENNA)', .3)
       + end(44.7, 625, 232.64, 'SENDER', '(SIGNAL SOURCE)', .3)

@@ -6,9 +6,9 @@
   window.PD.space = () => ({
     html: K.logo()
       + K.h1('THz for Space')
-      + num(649.54, '01', .25) + row(635.63, 'Communication', .25)
-      + num(778.85, '02', .35) + row(767.74, 'Astronomical observations', .35)
-      + num(907.73, '03', .45) + row(899.66, 'Environmental monitoring', .45)
+      + num(471.91, '01', .25) + row(458, 'Communication', .25)
+      + num(601.22, '02', .35) + row(590.11, 'Astronomical observations', .35)
+      + num(730.1, '03', .45) + row(722.03, 'Environmental monitoring', .45)
       + K.foot()
       + K.t(1828.88, 1030.17, 'font-size:20px;line-height:20px;color:rgba(255,255,255,.4)', '4', .5),
     // Figma layer "lepto-satellite 1" at (-446, 0); the same scale as slide 01
