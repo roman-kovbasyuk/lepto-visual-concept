@@ -103,7 +103,7 @@
 .ldl.dark a.ldl-a:hover,.ldl.dark a.ldl-a:focus-visible{background:rgba(255,255,255,.16)}
 .ldl.light a.ldl-a:hover,.ldl.light a.ldl-a:focus-visible{background:rgba(2,8,51,.08)}
 .bc{position:absolute;width:600px;height:600px;border-radius:10px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.35);transform-origin:0 0}
-.bc-front.light{background:#fff;color:#020833}
+.bc-front.light{background:#fff;color:#000}
 .bc-front.dark{background:#020833;color:#fff;box-shadow:0 30px 80px rgba(0,0,0,.35),inset 0 0 0 1px rgba(255,255,255,.08)}
 .bc-flogo{position:absolute;left:56px;top:56px;width:150px}
 .bc-flogo svg,.bc-logo svg{display:block;width:100%}
@@ -112,12 +112,15 @@
 .bc-role{position:absolute;left:56px;top:304px;margin:0;font-size:26px;line-height:32px;opacity:.6;white-space:nowrap}
 .bc-info{position:absolute;left:56px;bottom:50px;margin:0;font-size:26px;line-height:40px}
 .bc-info span{display:block;white-space:nowrap}
-.bc-info .bc-web{color:#31B1E7}
+.bc-info .bc-web{color:inherit}
 .bc-back .gen-box{background:transparent}
 .bc-ground{position:absolute;inset:0;opacity:0;transition:opacity .5s}
 .bc-back.logo .bc-ground{opacity:1;z-index:2}
 .bc-logo{position:absolute;left:56px;bottom:56px;width:180px;z-index:3;transition:all .5s cubic-bezier(.2,.7,.2,1)}
-.bc-back.logo .bc-logo{left:150px;bottom:calc(300px - 60.9px);width:300px}
+.bc-back.logo .bc-logo,.bc-back.white .bc-logo{left:150px;bottom:calc(300px - 60.9px);width:300px}
+.bc-back.white{background:#fff}
+.bc-back.white .gen-box{visibility:hidden}
+.bc-sw.off{opacity:.35;pointer-events:none}
 .bc-form{position:absolute;width:440px;margin:0;display:flex;flex-direction:column;gap:14px;z-index:5}
 .bc-form label{display:flex;flex-direction:column;gap:4px}
 .bc-form label span{font-size:15px;line-height:18px;letter-spacing:1.8px;text-transform:uppercase;color:#86D2FB}
@@ -128,6 +131,7 @@
 .bc-dl:hover,.bc-dl:focus-visible{background:#b3e3fd}
 .bc-dl.busy{opacity:.6;cursor:progress}
 .bc-ctl{position:absolute;translate:-50% 0;display:flex;align-items:center;gap:16px;z-index:5;white-space:nowrap}
+.bc-ctl b+.bc-sw+b{margin-left:20px}
 .bc-ctl b{font-weight:400;font-size:20px;color:rgba(255,255,255,.62)}
 .bc-sw{display:flex;gap:4px;padding:4px;border-radius:999px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)}
 .bc-sw button{all:unset;cursor:pointer;padding:10px 22px;border-radius:999px;font-size:18px;line-height:22px;color:rgba(255,255,255,.74);transition:background .3s,color .3s}
@@ -664,15 +668,15 @@
     return null;
   };
 
-  /* cards — square business cards (Brand in use), 50 x 50 mm. Front: light (white) or dark (deep navy), with the logo,
-     "Lepto AG", the name, the role and the contacts. Back: the lambda field from the generator (stopped on one frame, a still
-     picture) or the logo on the horizon gradient. People type their own details in the fields, and "Download for print"
+  /* cards — square business cards (Brand in use), 50 x 50 mm, in four combinations: White · White, Dark · Dark, White · Dark,
+     Dark · White. Front: the logo, "Lepto AG", the name, the role and the contacts. Back: the blue logo on white, or the white logo
+     on the horizon gradient; "Lambda field" adds the lambda field from the generator (stopped on one frame, a still picture). People type their own details in the fields, and "Download for print"
      makes a PDF: front and back, 50 x 50 mm plus 3 mm bleed, 600 dpi. The PDF is made in the browser, so it works from file:// too. */
   const BC = { trim: 50, bleed: 3, dpi: 600 };
   const BC_FIELDS = [['name', 'Name'], ['role', 'Role'], ['email', 'Email'], ['phone', 'Phone'], ['address', 'Address'], ['web', 'Website']];
   const BC_FRONT = {
-    light: { bg: '#ffffff', logo: '#31B1E7', ink: '#020833', soft: 'rgba(2,8,51,.6)', web: '#31B1E7' },
-    dark:  { bg: '#020833', logo: '#31B1E7', ink: '#ffffff', soft: 'rgba(255,255,255,.62)', web: '#31B1E7' },
+    light: { bg: '#ffffff', logo: '#31B1E7', ink: '#000000', soft: 'rgba(0,0,0,.6)', web: '#000000' },  // type in black, not blue
+    dark:  { bg: '#020833', logo: '#31B1E7', ink: '#ffffff', soft: 'rgba(255,255,255,.62)', web: '#ffffff' },
   };
   // the horizon gradient on a square card (600 units): the glow at the bottom edge
   const BC_GROUND = 'radial-gradient(1833px 856px at 50% 1071px,#86D2FB 0%,#002042 76%,#000 98.6%)';
@@ -708,7 +712,9 @@
       const lines = infoLines(v), top0 = 600 - BC_L.info.bottom - lines.length * BC_L.info.lh;
       lines.forEach((t, i) => text(t, BC_L.pad, top0 + i * BC_L.info.lh, BC_L.info, t === (v.web || '').trim() ? c.web : c.ink));
     } else {
-      if (back === 'field' && sceneCanvas) {
+      if (back === 'white') {
+        g.fillStyle = '#fff'; g.fillRect(0, 0, full, full);
+      } else if (back === 'field' && sceneCanvas) {
         // the card shows the scene region x 232..832, y 0..600 (scene drawn at 1344 x 756); the bleed takes a little more around it
         const r = sceneCanvas.width / 1344, e = BC.bleed / BC.trim * 600;
         g.fillStyle = '#000'; g.fillRect(0, 0, full, full);
@@ -722,7 +728,7 @@
         g.fillStyle = gr; g.fillRect(-rx, -rx, 2 * rx, 2 * rx); g.restore();
       }
       const field = back === 'field', lw = (field ? 180 : 300) * k, lh = lw * 812 / 2000;
-      const img = await svgImage(LOGO.replace('fill="#31B1E7"', 'fill="#fff"'), Math.round(lw), Math.round(lh));
+      const img = await svgImage(LOGO.replace('fill="#31B1E7"', `fill="${back === 'white' ? '#31B1E7' : '#fff'}"`), Math.round(lw), Math.round(lh));
       const [x, y] = field ? at(BC_L.pad, 600 - BC_L.pad - 180 * 812 / 2000) : at(300 - 150, 300 - 150 * 812 / 2000);
       g.drawImage(img, x, y, lw, lh);
     }
@@ -753,7 +759,11 @@
 
   window.DECK_CUSTOM.cards = (el, d) => {
     const o = d.data || {}, v = Object.assign({}, o.fields || {});
-    let front = 'light', back = 'field';
+    // four combinations of front and back: white or dark each. The dark back shows the logo on the horizon gradient,
+    // or, with "Lambda field" on, the still lambda field with the logo.
+    let front = 'light', tone = 'white', field = false;
+    const backMode = () => tone === 'white' ? 'white' : field ? 'field' : 'logo';
+    const COMBOS = [['light-white', 'White · White'], ['dark-dark', 'Dark · Dark'], ['light-dark', 'White · Dark'], ['dark-white', 'Dark · White']];
     el.classList.add('static', 'bcard');
     const K = .8, X0 = 170, Y0 = 250, FX = X0 + 560, BX = FX + 480 + 60;  // form 440 wide, then the two cards (600 units at 80 %)
     const sw = (key, opts, cur) => `<div class="bc-sw" data-key="${key}">${opts.map(([m, t]) => `<button type="button" data-m="${m}" aria-pressed="${m === cur}">${t}</button>`).join('')}</div>`;
@@ -764,8 +774,8 @@
       + `<div class="bc bc-front light" style="left:${FX}px;top:${Y0}px;transform:scale(${K})"><div class="bc-flogo"></div><p class="bc-co">Lepto AG</p>`
       + `<p class="bc-name"></p><p class="bc-role"></p><p class="bc-info"></p></div>`
       + `<div class="bc bc-back field" style="left:${BX}px;top:${Y0}px;transform:scale(${K})"><div class="bc-ground"></div><div class="bc-logo">${LOGO.replace('fill="#31B1E7"', 'fill="#fff"')}</div></div>`
-      + `<div class="bc-ctl" data-interactive style="left:${FX + 240}px;top:${Y0 + 512}px"><b>Front</b>${sw('front', [['light', 'Light'], ['dark', 'Dark']], front)}</div>`
-      + `<div class="bc-ctl" data-interactive style="left:${BX + 240}px;top:${Y0 + 512}px"><b>Back</b>${sw('back', [['field', 'Lambda field'], ['logo', 'Logo']], back)}</div>`);
+      + `<div class="bc-ctl" data-interactive style="left:${(FX + BX + 480) / 2}px;top:${Y0 + 512}px"><b>Front · Back</b>${sw('combo', COMBOS, 'light-white')}`
+      + `<b>Lambda field</b>${sw('field', [['on', 'On'], ['off', 'Off']], 'off')}</div>`);
     const $f = el.querySelector('.bc-front'), $b = el.querySelector('.bc-back');
     $b.querySelector('.bc-ground').style.background = BC_GROUND;
     const draw = () => {
@@ -775,19 +785,21 @@
       $f.querySelector('.bc-name').textContent = v.name || '';
       $f.querySelector('.bc-role').textContent = v.role || '';
       $f.querySelector('.bc-info').innerHTML = infoLines(v).map(t => `<span${t === (v.web || '').trim() ? ' class="bc-web"' : ''}>${esc(t)}</span>`).join('');
-      $b.className = 'bc bc-back ' + back;
+      $b.className = 'bc bc-back ' + backMode();
+      $b.querySelector('.bc-logo').innerHTML = LOGO.replace('fill="#31B1E7"', `fill="${tone === 'white' ? '#31B1E7' : '#fff'}"`);
+      el.querySelector('.bc-sw[data-key="field"]').classList.toggle('off', tone === 'white');
     };
     el.querySelectorAll('.bc-form input').forEach(i => i.addEventListener('input', () => { v[i.name] = i.value; draw(); }));
     el.querySelectorAll('.bc-sw button').forEach(b => b.addEventListener('click', e => {
       e.stopPropagation(); const key = b.parentNode.dataset.key;
-      if (key === 'front') front = b.dataset.m; else back = b.dataset.m;
+      if (key === 'combo') [front, tone] = b.dataset.m.split('-'); else field = b.dataset.m === 'on';
       b.parentNode.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); b.blur(); draw();
     }));
     const dl = el.querySelector('.bc-dl');
     dl.addEventListener('click', async e => {
       e.stopPropagation(); dl.disabled = true; dl.classList.add('busy');
       try {
-        const box = $b.querySelector('.gen-box'), sc = back === 'field' && box && box._still ? box._still() : null;  // a 2D copy of the still scene
+        const back = backMode(), box = $b.querySelector('.gen-box'), sc = back === 'field' && box && box._still ? box._still() : null;  // a 2D copy of the still scene
         const pages = [await bcSide('front', v, front, back), await bcSide('back', v, front, back, sc)];
         const name = ((v.name || 'card').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'card');
         save(await bcPdf(pages), `lepto-business-card-${name}.pdf`);
