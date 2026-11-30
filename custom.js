@@ -91,6 +91,27 @@
 .lc-logo svg{display:block;width:100%}
 .lc-tag{position:absolute;bottom:72px;margin:0;font:400 26px/1.2 Arial,sans-serif}
 .lc-tag span{display:block;margin-top:6px;font-size:18px;letter-spacing:.6px;opacity:.6}
+/* logo download — a pill under a logo: Download · SVG · PNG (the logo in the colour shown) */
+.ldl{position:absolute;z-index:5;display:flex;align-items:center;gap:2px;padding:4px 4px 4px 26px;border-radius:999px;font:400 20px/24px Arial,sans-serif;translate:-50% 0;white-space:nowrap}
+.ldl span{margin-right:14px;opacity:.6}
+.ldl button{all:unset;cursor:pointer;padding:12px 24px;border-radius:999px;transition:background .3s}
+.ldl.dark{color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.26)}
+.ldl.dark button:hover,.ldl.dark button:focus-visible{background:rgba(255,255,255,.16)}
+.ldl.light{color:#020833;box-shadow:inset 0 0 0 1px rgba(2,8,51,.22)}
+.ldl.light button:hover,.ldl.light button:focus-visible{background:rgba(2,8,51,.08)}
+.ldl a.ldl-a{color:inherit;text-decoration:none;padding:12px 24px;border-radius:999px;transition:background .3s}
+.ldl.dark a.ldl-a:hover,.ldl.dark a.ldl-a:focus-visible{background:rgba(255,255,255,.16)}
+.ldl.light a.ldl-a:hover,.ldl.light a.ldl-a:focus-visible{background:rgba(2,8,51,.08)}
+.bc{position:absolute;top:190px;width:600px;height:600px;border-radius:10px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.35)}
+.bc-front{background:#fff;color:#020833}
+.bc-name{position:absolute;left:56px;top:56px;margin:0;font-size:40px;line-height:46px}
+.bc-role{position:absolute;left:56px;top:110px;margin:0;font-size:24px;line-height:30px;color:rgba(2,8,51,.6)}
+.bc-info{position:absolute;left:56px;bottom:50px;margin:0;font-size:22px;line-height:36px}
+.bc-info a,.bc-info span{display:block;color:inherit;text-decoration:none}
+.bc-info .bc-web{color:#31B1E7}
+.bc-back .gen-box{background:transparent}
+.bc-logo{position:absolute;left:56px;bottom:56px;width:180px;z-index:3}
+.bc-logo svg{display:block;width:100%}
 .sec-thumb{position:absolute;top:540px;margin:0}
 .sec-thumb img{display:block;width:100%;border-radius:6px;box-shadow:0 0 0 1px rgba(255,255,255,.14)}
 .sec-thumb figcaption{margin-top:14px;font:400 20px/1.3 Arial,sans-serif;color:rgba(255,255,255,.62)}
@@ -548,8 +569,64 @@
     const half = (x, bg, c, ink, name, d) => `<div class="lc-half" style="left:${x}px;background:${bg}"></div>`
       + `<div class="lc-logo rv" style="left:${x + 200}px;--d:${d}s">${LOGO.replace('fill="#31B1E7"', `fill="${c}"`)}</div>`
       + `<p class="lc-tag rv" style="left:${x + 120}px;color:${ink};--d:${d + .3}s">${name}<span>${c}</span></p>`;
-    el.insertAdjacentHTML('beforeend', half(0, '#FFFFFF', '#31B1E7', '#020833', 'Lepto blue', .2) + half(960, '#000000', '#31B1E7', '#fff', 'Lepto blue', .35));
+    el.insertAdjacentHTML('beforeend', half(0, '#FFFFFF', '#31B1E7', '#020833', 'Lepto blue', .2) + half(960, '#000000', '#31B1E7', '#fff', 'Lepto blue', .35)
+      + dlPill(480, 780, '#31B1E7', 'light', .6) + dlPill(1440, 780, '#31B1E7', 'dark', .75));
+    wireDl(el);
     return null;
+  };
+
+  /* logo download — the logo as a file in the colour shown on the slide:
+     SVG (2000 x 812) or transparent PNG (4000 x 1624). The files are made in the browser, so the download also works from file://. */
+  const DL_NAME = { '#31B1E7': 'blue', '#fff': 'white' };
+  const logoFile = c => LOGO.replace(' data-logo="1"', '').replace('viewBox=', 'width="2000" height="812" viewBox=').replace('fill="#31B1E7"', `fill="${c}"`);
+  const save = (blob, name) => {
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  };
+  async function downloadLogo(c, type) {
+    const name = 'lepto-logo-' + (DL_NAME[c] || 'logo'), svg = new Blob([logoFile(c)], { type: 'image/svg+xml' });
+    if (type === 'svg') return save(svg, name + '.svg');
+    const url = URL.createObjectURL(svg), img = new Image();
+    await new Promise((res, rej) => { img.onload = res; img.onerror = rej; img.src = url; });
+    const cv = document.createElement('canvas'); cv.width = 4000; cv.height = 1624;
+    cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height); URL.revokeObjectURL(url);
+    cv.toBlob(b => save(b, name + '.png'), 'image/png');
+  }
+  // x = the centre of the pill, y = its top; ground "dark" (white text) or "light" (deep space text)
+  function dlPill(x, y, c, ground = 'dark', d = .6) {
+    const what = `the Lepto logo in ${DL_NAME[c] === 'white' ? 'white' : 'Lepto blue'}`;
+    return `<div class="ldl ${ground} rv" data-interactive data-c="${c}" style="left:${x}px;top:${y}px;--d:${d}s">`
+      + `<span>Download</span><button type="button" data-t="svg" aria-label="Download ${what} as SVG">SVG</button>`
+      + `<button type="button" data-t="png" aria-label="Download ${what} as PNG">PNG</button></div>`;
+  }
+  function wireDl(el) {
+    el.querySelectorAll('.ldl button').forEach(b => b.addEventListener('click', e => {
+      e.stopPropagation(); downloadLogo(b.closest('.ldl').dataset.c, b.dataset.t).catch(err => console.error('logo download', err)); b.blur();
+    }));
+  }
+  /* logodl — download pills on a Figma logo slide: data.pills = [[x, y, colour, ground], …] */
+  const filePill = (x, y, href, ground = 'dark', label = 'Download', btn = 'File', d = .7) =>
+    `<div class="ldl ${ground} rv" data-interactive style="left:${x}px;top:${y}px;--d:${d}s"><span>${label}</span><a class="ldl-a" href="${href}" download>${btn}</a></div>`;
+  window.DECK_CUSTOM.logodl = (el, d) => {
+    el.insertAdjacentHTML('beforeend', ((d.data || {}).pills || []).map(p => dlPill(...p)).join('')
+      + ((d.data || {}).files || []).map(f => filePill(...f)).join(''));
+    el.querySelectorAll('.ldl-a').forEach(a => a.addEventListener('click', e => { e.stopPropagation(); setTimeout(() => a.blur(), 0); }));
+    wireDl(el);
+    return null;
+  };
+
+  /* cards — square business cards (Brand in use). Front: name, role and contacts on white.
+     Back: the lambda field from the generator (live scene, its own gradient) and the logo in white. */
+  window.DECK_CUSTOM.cards = (el, d) => {
+    const o = d.data || {};
+    el.classList.add('static');
+    el.insertAdjacentHTML('beforeend',
+      `<div class="bc bc-front" style="left:300px"><p class="bc-name">${o.name}</p><p class="bc-role">${o.role}</p>`
+      + `<p class="bc-info"><span>${o.email}</span><span>${o.phone}</span><span class="bc-web">${o.web}</span></p></div>`
+      + `<div class="bc bc-back" style="left:1020px"><div class="bc-logo">${LOGO.replace('fill="#31B1E7"', 'fill="#fff"')}</div></div>`
+      + (o.caps || []).map(c => `<p class="still-cap center" style="left:${c.x}px;top:${c.y}px">${c.t}<span>${c.s || ''}</span></p>`).join(''));
+    // the scene draws for a 16:9 screen: show it at 1344 x 756 (70 % of the slide), the lambda in the right half, and let the square card crop it
+    return live(el, 'scenes/' + (o.scene || 'lambda') + '.html', [-232, 0, 1344, 756], { parent: el.querySelector('.bc-back'), title: d.title });
   };
 
   /* still — a still picture with captions; nothing moves */

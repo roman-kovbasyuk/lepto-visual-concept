@@ -31,6 +31,7 @@ window.NOTES = {
   "230:61255": "The website footer, built in code. The call to action shows the live ground antenna scene.",
   "use-rollup": "A roll-up banner: the claim, three benefits and the web address, with a glyph visual on the space gradient.",
   "use-stand": "An exhibition stand: a wall screen with the key numbers and charts, and the glyph field below.",
+  "use-cards": "Square business cards. The front carries the name, the role and the contacts. The back shows the lambda field from the generator with the logo.",
   "use-tshirt": "Merchandise: a black T-shirt with a glyph field on the back and the logo with the claim on the front.",
   "230:538": "The same system in the investor presentation.",
   "pitch-intro": "The pitch deck uses the same system: the space gradient, live glyph scenes, one type hierarchy and calm data slides.",
