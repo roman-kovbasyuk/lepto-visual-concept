@@ -126,7 +126,7 @@
 .bc-form label span{font-size:15px;line-height:18px;letter-spacing:1.8px;text-transform:uppercase;color:#86D2FB}
 .bc-form input{all:unset;font-size:22px;line-height:30px;color:#fff;padding:6px 0 8px;border-bottom:1px solid rgba(255,255,255,.22);cursor:text}
 .bc-form input:focus{border-bottom-color:#86D2FB}
-.bc-dl{all:unset;cursor:pointer;margin-top:18px;align-self:flex-start;padding:14px 28px;border-radius:999px;background:#86D2FB;color:#000;font-size:20px;line-height:24px;text-align:left;transition:background .3s}
+.bc-dl{all:unset;position:absolute;translate:-50% 0;z-index:5;cursor:pointer;padding:14px 32px;border-radius:999px;background:#86D2FB;color:#000;font-size:20px;line-height:24px;text-align:center;white-space:nowrap;transition:background .3s}
 .bc-dl small{display:block;font-size:14px;line-height:18px;opacity:.6;margin-top:2px}
 .bc-dl:hover,.bc-dl:focus-visible{background:#b3e3fd}
 .bc-dl.busy{opacity:.6;cursor:progress}
@@ -770,12 +770,14 @@
     el.insertAdjacentHTML('beforeend',
       `<form class="bc-form" data-interactive style="left:${X0}px;top:${Y0}px" autocomplete="off">`
       + BC_FIELDS.map(([k, t]) => `<label><span>${t}</span><input name="${k}" value="${esc(v[k] || '')}" spellcheck="false"></label>`).join('')
-      + `<button type="button" class="bc-dl">Download for print<small>PDF · ${BC.trim} × ${BC.trim} mm + ${BC.bleed} mm bleed</small></button></form>`
+      + `</form>`
       + `<div class="bc bc-front light" style="left:${FX}px;top:${Y0}px;transform:scale(${K})"><div class="bc-flogo"></div><p class="bc-co">Lepto AG</p>`
       + `<p class="bc-name"></p><p class="bc-role"></p><p class="bc-info"></p></div>`
       + `<div class="bc bc-back field" style="left:${BX}px;top:${Y0}px;transform:scale(${K})"><div class="bc-ground"></div><div class="bc-logo">${LOGO.replace('fill="#31B1E7"', 'fill="#fff"')}</div></div>`
       + `<div class="bc-ctl" data-interactive style="left:${(FX + BX + 480) / 2}px;top:${Y0 + 512}px"><b>Front · Back</b>${sw('combo', COMBOS, 'light-white')}`
-      + `<b>Lambda field</b>${sw('field', [['on', 'On'], ['off', 'Off']], 'off')}</div>`);
+      + `<b>Lambda field</b>${sw('field', [['on', 'On'], ['off', 'Off']], 'off')}</div>`
+      // the print download, centred under the cards
+      + `<button type="button" class="bc-dl" data-interactive style="left:${(FX + BX + 480) / 2}px;top:${Y0 + 584}px">Download for print<small>PDF · ${BC.trim} × ${BC.trim} mm + ${BC.bleed} mm bleed</small></button>`);
     const $f = el.querySelector('.bc-front'), $b = el.querySelector('.bc-back');
     $b.querySelector('.bc-ground').style.background = BC_GROUND;
     const draw = () => {
